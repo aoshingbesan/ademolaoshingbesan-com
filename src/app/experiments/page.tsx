@@ -1,10 +1,11 @@
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
+import { getExperiments } from "@/sanity/lib/queries";
 
 /* ------------------------------------------------------------------ */
-/*  EDIT ME — replace with real experiments                            */
+/*  Fallback shown only until real experiments exist in Sanity Studio. */
 /* ------------------------------------------------------------------ */
-const experiments = [
+const placeholderExperiments = [
   {
     title: "Experiment One — [TODO]",
     description: "Placeholder — a smaller build or AI-workflow tinker to fill in.",
@@ -38,7 +39,16 @@ const experiments = [
 ];
 /* ------------------------------------------------------------------ */
 
-export default function ExperimentsPage() {
+export default async function ExperimentsPage() {
+  const sanityExperiments = await getExperiments();
+  const experiments = sanityExperiments.length
+    ? sanityExperiments.map((exp) => ({
+        title: exp.title,
+        description: exp.description ?? "",
+        color: exp.color ?? "#71717a",
+      }))
+    : placeholderExperiments;
+
   return (
     <div className="flex flex-1 flex-col bg-white">
       <SiteNav />

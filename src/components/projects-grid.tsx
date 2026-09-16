@@ -10,6 +10,8 @@ export type Project = {
   placeholder?: boolean;
   // TODO: set once a project has a real deployed site to link to.
   liveUrl?: string;
+  // Set once a project has a real cover image uploaded in Sanity.
+  coverImageUrl?: string;
 };
 
 // Slight aspect-ratio variation per card so the two-column masonry doesn't
@@ -70,13 +72,28 @@ export function ProjectsGrid({ projects }: { projects: Project[] }) {
       <div className="mt-8 columns-1 gap-6 sm:columns-2">
         {filtered.map((project, i) => (
           <article key={project.title} className="mb-8 break-inside-avoid">
-            <div
-              className={`flex items-center justify-center rounded-[28px] border border-dashed border-zinc-300 bg-zinc-50 text-sm text-zinc-400 ${
-                COVER_ASPECT[i % COVER_ASPECT.length]
-              }`}
-            >
-              {project.placeholder ? "Cover — TBD" : project.title}
-            </div>
+            {project.coverImageUrl ? (
+              <div
+                className={`overflow-hidden rounded-[28px] bg-zinc-50 ${
+                  COVER_ASPECT[i % COVER_ASPECT.length]
+                }`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={project.coverImageUrl}
+                  alt={project.title}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ) : (
+              <div
+                className={`flex items-center justify-center rounded-[28px] border border-dashed border-zinc-300 bg-zinc-50 text-sm text-zinc-400 ${
+                  COVER_ASPECT[i % COVER_ASPECT.length]
+                }`}
+              >
+                {project.placeholder ? "Cover — TBD" : project.title}
+              </div>
+            )}
 
             <div className="mt-4 flex items-baseline justify-between gap-4">
               <h3 className="text-xl font-medium text-zinc-900">

@@ -1,8 +1,9 @@
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
+import { getVisuals, visualImageUrl } from "@/sanity/lib/queries";
 
 // Mild aspect-ratio variation so the gallery doesn't look like a rigid grid —
-// swap for real image dimensions once shots are uploaded.
+// used for the placeholder tiles; real shots just use their natural ratio.
 const TILE_ASPECT = [
   "aspect-square",
   "aspect-[4/5]",
@@ -18,10 +19,23 @@ const COLUMN_COUNT = 3;
 // balances by total height across the whole set, which for a short list like
 // this can leave one column visibly heavier than the others. Assigning items
 // to columns ourselves keeps the three columns even and predictable.
-const columns: number[][] = Array.from({ length: COLUMN_COUNT }, () => []);
-TILE_ASPECT.forEach((_, i) => columns[i % COLUMN_COUNT].push(i));
+function splitIntoColumns(count: number) {
+  const columns: number[][] = Array.from({ length: COLUMN_COUNT }, () => []);
+  Array.from({ length: count }).forEach((_, i) => columns[i % COLUMN_COUNT].push(i));
+  return columns;
+}
 
-export default function VisualsPage() {
+export default async function VisualsPage() {
+  const sanityVisuals = await getVisuals();
+  const visuals = sanityVisuals.length
+    ? sanityVisuals.map((v) => ({
+        title: v.title,
+        imageUrl: visualImageUrl(v),
+      }))
+    : Array.from({ length: 6 }, () => ({ title: "Shot — TBD", imageUrl: undefined }));
+
+  const columns = splitIntoColumns(visuals.length);
+
   return (
     <div className="flex flex-1 flex-col bg-white">
       <SiteNav />
@@ -39,14 +53,26 @@ export default function VisualsPage() {
           <div className="mt-10 flex flex-col gap-6 sm:flex-row">
             {columns.map((col, ci) => (
               <div key={ci} className="flex flex-1 flex-col gap-6">
-                {col.map((i) => (
-                  <div
-                    key={i}
-                    className={`flex items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 text-sm text-zinc-400 ${TILE_ASPECT[i]}`}
-                  >
-                    Shot — TBD
-                  </div>
-                ))}
+                {col.map((i) => {
+                  const visual = visuals[i];
+                  return visual.imageUrl ? (
+                    <div key={i} className="overflow-hidden rounded-2xl bg-zinc-50">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={visual.imageUrl}
+                        alt={visual.title}
+                        className="w-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      key={i}
+                      className={`flex items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 text-sm text-zinc-400 ${TILE_ASPECT[i % TILE_ASPECT.length]}`}
+                    >
+                      {visual.title}
+                    </div>
+                  );
+                })}
               </div>
             ))}
           </div>

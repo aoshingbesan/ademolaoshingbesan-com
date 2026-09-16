@@ -3,6 +3,7 @@ import { LiveTime } from "@/components/local-clock";
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
 import { site } from "@/lib/site-data";
+import { getFeaturedProjects, projectCoverImageUrl } from "@/sanity/lib/queries";
 
 /* ------------------------------------------------------------------ */
 /*  EDIT ME — Home-page-only content                                   */
@@ -24,7 +25,15 @@ const home = {
   marqueeCount: 4,
 };
 
-const featuredProjects = [
+type FeaturedProject = {
+  title: string;
+  category: string;
+  year: string;
+  description: string;
+  coverImageUrl?: string;
+};
+
+const placeholderFeaturedProjects: FeaturedProject[] = [
   {
     title: "Featured Project One — [TODO]",
     category: "Product Design",
@@ -114,7 +123,18 @@ function ArrowUpRightSmall() {
   );
 }
 
-export default function HomePreview() {
+export default async function HomePreview() {
+  const sanityFeatured = await getFeaturedProjects();
+  const featuredProjects = sanityFeatured.length
+    ? sanityFeatured.map((p) => ({
+        title: p.title,
+        category: p.category ?? "Uncategorized",
+        year: p.year ?? "",
+        description: p.description ?? "",
+        coverImageUrl: projectCoverImageUrl(p, 1200),
+      }))
+    : placeholderFeaturedProjects;
+
   return (
     <div className="flex flex-1 flex-col bg-white">
       <SiteNav />
@@ -208,9 +228,20 @@ export default function HomePreview() {
           <div className="mt-6 grid grid-cols-1 gap-y-12">
             {featuredProjects.map((project) => (
               <div key={project.title}>
-                <div className="flex aspect-video items-center justify-center rounded-[28px] border border-dashed border-zinc-300 bg-zinc-50 text-sm text-zinc-400">
-                  Cover — TBD
-                </div>
+                {project.coverImageUrl ? (
+                  <div className="aspect-video overflow-hidden rounded-[28px] bg-zinc-50">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={project.coverImageUrl}
+                      alt={project.title}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex aspect-video items-center justify-center rounded-[28px] border border-dashed border-zinc-300 bg-zinc-50 text-sm text-zinc-400">
+                    Cover — TBD
+                  </div>
+                )}
 
                 <div className="mt-5 flex flex-wrap items-baseline justify-between gap-4">
                   <h3 className="text-xl font-medium text-zinc-900">
@@ -224,7 +255,7 @@ export default function HomePreview() {
                   {project.description}
                 </p>
                 <a
-                  href="/home-preview/projects"
+                  href="/projects"
                   className={`mt-3 inline-block text-sm font-medium text-zinc-900 ${quietLink}`}
                 >
                   Read Case Study →

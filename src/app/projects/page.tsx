@@ -1,11 +1,12 @@
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
 import { ProjectsGrid, type Project } from "@/components/projects-grid";
+import { getProjects, projectCoverImageUrl } from "@/sanity/lib/queries";
 
 /* ------------------------------------------------------------------ */
-/*  EDIT ME — replace with real case studies once migrated from Framer */
+/*  Fallback shown only until real projects exist in Sanity Studio.    */
 /* ------------------------------------------------------------------ */
-const projects: Project[] = [
+const placeholderProjects: Project[] = [
   {
     title: "Project One — [TODO]",
     year: "2025",
@@ -37,7 +38,19 @@ const projects: Project[] = [
 ];
 /* ------------------------------------------------------------------ */
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const sanityProjects = await getProjects();
+  const projects: Project[] = sanityProjects.length
+    ? sanityProjects.map((p) => ({
+        title: p.title,
+        year: p.year ?? "",
+        category: p.category ?? "Uncategorized",
+        description: p.description ?? "",
+        liveUrl: p.liveUrl,
+        coverImageUrl: projectCoverImageUrl(p),
+      }))
+    : placeholderProjects;
+
   return (
     <div className="flex flex-1 flex-col bg-white">
       <SiteNav />
