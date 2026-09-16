@@ -82,10 +82,7 @@ const testimonials = [
       "Ademola was responsible for promoting Aquila Studio's brand through various " +
       "marketing and communication channels, both internally and externally. He is " +
       "an exceptional designer who possesses all the skills one would want in an " +
-      "excellent product designer. He understands the different processes of " +
-      "designs that suit various projects from the process of figuring out how to " +
-      "visually represent the components, state changes, and interactions that a " +
-      "user will face when they interact with the designs.",
+      "excellent product designer.",
     name: "Aquila Adegbola",
     role: "CEO, Aquila Studio",
   },
