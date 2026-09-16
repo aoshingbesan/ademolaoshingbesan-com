@@ -15,7 +15,7 @@ const TILE_ASPECT = [
   "aspect-[4/3]",
 ];
 
-const COLUMN_COUNT = 3;
+const COLUMN_COUNT = 2;
 
 // Explicit round-robin column split instead of CSS `columns` — CSS multi-col
 // balances by total height across the whole set, which for a short list like

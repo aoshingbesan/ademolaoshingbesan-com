@@ -3,12 +3,7 @@ import { LiveTime } from "@/components/local-clock";
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
 import { site } from "@/lib/site-data";
-import {
-  getFeaturedProjects,
-  projectCoverImageUrl,
-  getHome,
-  homeMarqueeImageUrls,
-} from "@/lib/payload-queries";
+import { getFeaturedProjects, projectCoverImageUrl, getHome } from "@/lib/payload-queries";
 
 // Local API reads bypass fetch caching, so Next can't infer a revalidation
 // window on its own — set one explicitly so new Studio content shows up
@@ -69,8 +64,6 @@ export default async function HomePreview() {
     : placeholderFeaturedProjects;
 
   const companies = home.companies ?? [];
-  const marqueeImages = homeMarqueeImageUrls(home);
-  const marqueePlaceholderCount = home.marqueePlaceholderCount ?? 4;
   const testimonials = home.testimonials ?? [];
   // Scattered across a 3x2 grid — empty cells are deliberate (matches the
   // reference), not a mistake.
@@ -138,34 +131,6 @@ export default async function HomePreview() {
               </span>
             ))}
           </p>
-        </div>
-      </section>
-
-      {/* ---------------------------------------------------------- */}
-      {/* LATEST PORTFOLIO — infinite marquee, links out to /projects  */}
-      {/* ---------------------------------------------------------- */}
-      <section className="overflow-hidden border-b border-zinc-100 bg-white py-14">
-        <div className="[mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
-          <div className="flex w-max animate-[marquee_34s_linear_infinite] gap-6 motion-reduce:animate-none">
-            {marqueeImages.length
-              ? [...marqueeImages, ...marqueeImages].map((url, i) => (
-                  <div
-                    key={i}
-                    className="aspect-video w-[560px] shrink-0 overflow-hidden rounded-2xl bg-zinc-50"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={url} alt="" className="h-full w-full object-cover" />
-                  </div>
-                ))
-              : Array.from({ length: marqueePlaceholderCount * 2 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="flex aspect-video w-[560px] shrink-0 items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 text-sm text-zinc-400"
-                  >
-                    Cover — TBD
-                  </div>
-                ))}
-          </div>
         </div>
       </section>
 
