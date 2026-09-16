@@ -1,6 +1,8 @@
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
-import { getVisuals, visualImageUrl } from "@/sanity/lib/queries";
+import { getVisuals, visualImageUrl } from "@/lib/payload-queries";
+
+export const revalidate = 60;
 
 // Mild aspect-ratio variation so the gallery doesn't look like a rigid grid —
 // used for the placeholder tiles; real shots just use their natural ratio.
@@ -26,9 +28,9 @@ function splitIntoColumns(count: number) {
 }
 
 export default async function VisualsPage() {
-  const sanityVisuals = await getVisuals();
-  const visuals = sanityVisuals.length
-    ? sanityVisuals.map((v) => ({
+  const payloadVisuals = await getVisuals();
+  const visuals = payloadVisuals.length
+    ? payloadVisuals.map((v) => ({
         title: v.title,
         imageUrl: visualImageUrl(v),
       }))

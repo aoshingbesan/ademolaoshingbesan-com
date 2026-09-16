@@ -3,7 +3,12 @@ import { LiveTime } from "@/components/local-clock";
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
 import { site } from "@/lib/site-data";
-import { getFeaturedProjects, projectCoverImageUrl } from "@/sanity/lib/queries";
+import { getFeaturedProjects, projectCoverImageUrl } from "@/lib/payload-queries";
+
+// Local API reads bypass fetch caching, so Next can't infer a revalidation
+// window on its own — set one explicitly so new Studio content shows up
+// without a redeploy.
+export const revalidate = 60;
 
 /* ------------------------------------------------------------------ */
 /*  EDIT ME — Home-page-only content                                   */
@@ -124,9 +129,9 @@ function ArrowUpRightSmall() {
 }
 
 export default async function HomePreview() {
-  const sanityFeatured = await getFeaturedProjects();
-  const featuredProjects = sanityFeatured.length
-    ? sanityFeatured.map((p) => ({
+  const payloadFeatured = await getFeaturedProjects();
+  const featuredProjects = payloadFeatured.length
+    ? payloadFeatured.map((p) => ({
         title: p.title,
         category: p.category ?? "Uncategorized",
         year: p.year ?? "",

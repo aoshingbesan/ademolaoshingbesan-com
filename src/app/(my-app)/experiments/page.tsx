@@ -1,6 +1,8 @@
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
-import { getExperiments } from "@/sanity/lib/queries";
+import { getExperiments } from "@/lib/payload-queries";
+
+export const revalidate = 60;
 
 /* ------------------------------------------------------------------ */
 /*  Fallback shown only until real experiments exist in Sanity Studio. */
@@ -40,9 +42,9 @@ const placeholderExperiments = [
 /* ------------------------------------------------------------------ */
 
 export default async function ExperimentsPage() {
-  const sanityExperiments = await getExperiments();
-  const experiments = sanityExperiments.length
-    ? sanityExperiments.map((exp) => ({
+  const payloadExperiments = await getExperiments();
+  const experiments = payloadExperiments.length
+    ? payloadExperiments.map((exp) => ({
         title: exp.title,
         description: exp.description ?? "",
         color: exp.color ?? "#71717a",

@@ -1,7 +1,9 @@
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
 import { ProjectsGrid, type Project } from "@/components/projects-grid";
-import { getProjects, projectCoverImageUrl } from "@/sanity/lib/queries";
+import { getProjects, projectCoverImageUrl } from "@/lib/payload-queries";
+
+export const revalidate = 60;
 
 /* ------------------------------------------------------------------ */
 /*  Fallback shown only until real projects exist in Sanity Studio.    */
@@ -39,14 +41,14 @@ const placeholderProjects: Project[] = [
 /* ------------------------------------------------------------------ */
 
 export default async function ProjectsPage() {
-  const sanityProjects = await getProjects();
-  const projects: Project[] = sanityProjects.length
-    ? sanityProjects.map((p) => ({
+  const payloadProjects = await getProjects();
+  const projects: Project[] = payloadProjects.length
+    ? payloadProjects.map((p) => ({
         title: p.title,
         year: p.year ?? "",
         category: p.category ?? "Uncategorized",
         description: p.description ?? "",
-        liveUrl: p.liveUrl,
+        liveUrl: p.liveUrl ?? undefined,
         coverImageUrl: projectCoverImageUrl(p),
       }))
     : placeholderProjects;
