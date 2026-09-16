@@ -33,6 +33,9 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL,
     },
+    // Schema changes now go through `payload migrate:create` + `payload
+    // migrate` (see src/migrations/) instead of dev-mode auto-push.
+    push: false,
   }),
   sharp,
   plugins: [
