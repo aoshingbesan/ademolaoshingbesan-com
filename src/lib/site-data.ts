@@ -21,53 +21,7 @@ export const site = {
   },
 };
 
-export const experience = [
-  {
-    role: "AI Product & Automation Designer",
-    company: "B2B Legal Tech Stealth Startup",
-    period: "2025",
-  },
-  {
-    role: "Founding Product Designer (Part-Time)",
-    company: "Zidify",
-    period: "2024 – Present",
-  },
-  {
-    role: "Product Designer",
-    company: "Consumatech Solutions",
-    period: "2024 – 2025",
-  },
-  {
-    role: "Product Designer",
-    company: "Freelance & Contract",
-    period: "2022 – 2023",
-  },
-  {
-    role: "Visual & Brand Designer",
-    company: "Prince Graphic Concepts",
-    period: "2019 – 2022",
-  },
-];
-
-export const services = [
-  {
-    title: "Product design",
-    description:
-      "End-to-end design for apps, dashboards, and platforms — research, flows, and polished, shippable UI.",
-  },
-  {
-    title: "Design systems & frontend",
-    description:
-      "Component libraries and production frontend in React and Next.js that keep design and code in sync.",
-  },
-  {
-    title: "AI workflows & automation",
-    description:
-      "Designing and building AI-powered workflows with tools like n8n, Zapier, and the Claude API.",
-  },
-  {
-    title: "Framer sites",
-    description:
-      "Turning Figma designs into fast, editable Framer portfolios and landing pages.",
-  },
-];
+// Experience and Services used to live here as hardcoded arrays. Experience
+// is now editable content on the About global (src/globals/About.ts) via
+// Payload; Services was unused dead code (the About page's Services section
+// was removed earlier). Both were deleted from this file accordingly.

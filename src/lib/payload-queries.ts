@@ -96,3 +96,48 @@ export async function getVisuals(): Promise<PayloadVisual[]> {
 export function visualImageUrl(visual: PayloadVisual): string | undefined {
   return mediaUrl(visual.image);
 }
+
+export type PayloadHome = {
+  tagline?: string | null;
+  bioPara1?: string | null;
+  companies?: { name: string; url?: string | null }[] | null;
+  marqueeImages?: { image?: MediaDoc }[] | null;
+  marqueePlaceholderCount?: number | null;
+  testimonials?: { quote: string; name: string; role?: string | null }[] | null;
+};
+
+export async function getHome(): Promise<PayloadHome> {
+  const payload = await getClient();
+  return (await payload.findGlobal({ slug: "home", depth: 1 })) as PayloadHome;
+}
+
+export function homeMarqueeImageUrls(home: PayloadHome): string[] {
+  return (home.marqueeImages ?? [])
+    .map((item) => mediaUrl(item.image))
+    .filter((url): url is string => Boolean(url));
+}
+
+export type PayloadAbout = {
+  heroBio?: string | null;
+  currently?: string | null;
+  stats?: { value: string; label: string }[] | null;
+  photos?: { image?: MediaDoc }[] | null;
+  photoPlaceholderCount?: number | null;
+  storyParagraphs?: { paragraph: string }[] | null;
+  closingParagraph?: string | null;
+  experience?: { role: string; company: string; period?: string | null }[] | null;
+  howIWork?: { title: string; description?: string | null }[] | null;
+  skills?: { skill: string }[] | null;
+  certifications?: { title: string; issuer?: string | null; date?: string | null }[] | null;
+};
+
+export async function getAbout(): Promise<PayloadAbout> {
+  const payload = await getClient();
+  return (await payload.findGlobal({ slug: "about", depth: 1 })) as PayloadAbout;
+}
+
+export function aboutPhotoUrls(about: PayloadAbout): string[] {
+  return (about.photos ?? [])
+    .map((item) => mediaUrl(item.image))
+    .filter((url): url is string => Boolean(url));
+}

@@ -3,32 +3,17 @@ import { LiveTime } from "@/components/local-clock";
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
 import { site } from "@/lib/site-data";
-import { getFeaturedProjects, projectCoverImageUrl } from "@/lib/payload-queries";
+import {
+  getFeaturedProjects,
+  projectCoverImageUrl,
+  getHome,
+  homeMarqueeImageUrls,
+} from "@/lib/payload-queries";
 
 // Local API reads bypass fetch caching, so Next can't infer a revalidation
 // window on its own — set one explicitly so new Studio content shows up
 // without a redeploy.
 export const revalidate = 60;
-
-/* ------------------------------------------------------------------ */
-/*  EDIT ME — Home-page-only content                                   */
-/* ------------------------------------------------------------------ */
-const home = {
-  tagline: "Product Designer and Design Engineer.",
-  bioPara1:
-    "With 5+ years of design experience and a Software Engineering " +
-    "background. I work across product strategy, UX, interaction design, design " +
-    "systems, and frontend development to turn complex ideas into intuitive, " +
-    "production-ready products.",
-  companies: [
-    { name: "Design Lever Inc", url: "https://www.designleverinc.com/" }, 
-    { name: "Zidify", url: "https://www.zidify.com/" }, 
-    { name: "Consumatech", url: "https://consumatech.com/" }, 
-  ],
-  // Number of placeholder tiles to loop through the marquee (doubled for the
-  // seamless-scroll trick). Swap for real project covers later.
-  marqueeCount: 4,
-};
 
 type FeaturedProject = {
   title: string;
@@ -38,6 +23,7 @@ type FeaturedProject = {
   coverImageUrl?: string;
 };
 
+// Fallback shown only if the Home global has never been saved in Studio.
 const placeholderFeaturedProjects: FeaturedProject[] = [
   {
     title: "Featured Project One — [TODO]",
@@ -47,65 +33,7 @@ const placeholderFeaturedProjects: FeaturedProject[] = [
       "Placeholder — swap in your strongest case study once real write-ups are " +
       "migrated from the Framer portfolio.",
   },
-  {
-    title: "Featured Project Two — [TODO]",
-    category: "AI Automation",
-    year: "2025",
-    description:
-      "Placeholder — swap in your strongest case study once real write-ups are " +
-      "migrated from the Framer portfolio.",
-  },
-  {
-    title: "Featured Project Three — [TODO]",
-    category: "Web",
-    year: "2024",
-    description:
-      "Placeholder — swap in your strongest case study once real write-ups are " +
-      "migrated from the Framer portfolio.",
-  },
-  {
-    title: "Featured Project Four — [TODO]",
-    category: "Product Design",
-    year: "2024",
-    description:
-      "Placeholder — swap in your strongest case study once real write-ups are " +
-      "migrated from the Framer portfolio.",
-  },
 ];
-
-// Real testimonials — quotes as given, verbatim.
-const testimonials = [
-  {
-    quote:
-      "Ademola is an exceptional UI/UX Designer. He is a focused and hardworking " +
-      "designer who loves to create and deliver top notch and quality works. I " +
-      "definitely recommend him for any company or project.",
-    name: "Oreoluwa Ayo-Fisher",
-    role: "Founder @ Break Into Tech",
-  },
-  {
-    quote:
-      "Ademola's enthusiasm for design was palpable, and his dedication added " +
-      "immense value to our project. Beyond his technical skills, he proved to be " +
-      "an excellent communicator and a supportive team member.",
-    name: "Esther Akashie",
-    role: "Freelancer",
-  },
-  {
-    quote:
-      "Ademola was responsible for promoting Aquila Studio's brand through various " +
-      "marketing and communication channels, both internally and externally. He is " +
-      "an exceptional designer who possesses all the skills one would want in an " +
-      "excellent product designer.",
-    name: "Aquila Adegbola",
-    role: "CEO, Aquila Studio",
-  },
-];
-
-// Scattered across a 3x2 grid — empty cells are deliberate (matches the
-// reference), not a mistake.
-const testimonialSlots = [null, testimonials[0], null, testimonials[1], null, testimonials[2]];
-/* ------------------------------------------------------------------ */
 
 const quietLink =
   "underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-zinc-900";
@@ -129,7 +57,7 @@ function ArrowUpRightSmall() {
 }
 
 export default async function HomePreview() {
-  const payloadFeatured = await getFeaturedProjects();
+  const [payloadFeatured, home] = await Promise.all([getFeaturedProjects(), getHome()]);
   const featuredProjects = payloadFeatured.length
     ? payloadFeatured.map((p) => ({
         title: p.title,
@@ -139,6 +67,14 @@ export default async function HomePreview() {
         coverImageUrl: projectCoverImageUrl(p, 1200),
       }))
     : placeholderFeaturedProjects;
+
+  const companies = home.companies ?? [];
+  const marqueeImages = homeMarqueeImageUrls(home);
+  const marqueePlaceholderCount = home.marqueePlaceholderCount ?? 4;
+  const testimonials = home.testimonials ?? [];
+  // Scattered across a 3x2 grid — empty cells are deliberate (matches the
+  // reference), not a mistake.
+  const testimonialSlots = testimonials.flatMap((t) => [null, t]);
 
   return (
     <div className="flex flex-1 flex-col bg-white">
@@ -188,17 +124,17 @@ export default async function HomePreview() {
 
           <p className="mt-5 max-w-2xl text-lg leading-8 text-zinc-900">
             <span className="font-semibold">Clients:</span>{" "}
-            {home.companies.map((company, i) => (
+            {companies.map((company, i) => (
               <span key={company.name} className="text-zinc-500">
                 <a
-                  href={company.url}
+                  href={company.url ?? "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={quietLink}
                 >
                   {company.name}
                 </a>
-                {i < home.companies.length - 1 ? ", " : "."}
+                {i < companies.length - 1 ? ", " : "."}
               </span>
             ))}
           </p>
@@ -211,14 +147,24 @@ export default async function HomePreview() {
       <section className="overflow-hidden border-b border-zinc-100 bg-white py-14">
         <div className="[mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
           <div className="flex w-max animate-[marquee_34s_linear_infinite] gap-6 motion-reduce:animate-none">
-            {Array.from({ length: home.marqueeCount * 2 }).map((_, i) => (
-              <div
-                key={i}
-                className="flex aspect-video w-[560px] shrink-0 items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 text-sm text-zinc-400"
-              >
-                Cover — TBD
-              </div>
-            ))}
+            {marqueeImages.length
+              ? [...marqueeImages, ...marqueeImages].map((url, i) => (
+                  <div
+                    key={i}
+                    className="aspect-video w-[560px] shrink-0 overflow-hidden rounded-2xl bg-zinc-50"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt="" className="h-full w-full object-cover" />
+                  </div>
+                ))
+              : Array.from({ length: marqueePlaceholderCount * 2 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="flex aspect-video w-[560px] shrink-0 items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 text-sm text-zinc-400"
+                  >
+                    Cover — TBD
+                  </div>
+                ))}
           </div>
         </div>
       </section>

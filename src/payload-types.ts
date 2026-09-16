@@ -93,8 +93,14 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    home: Home;
+    about: About;
+  };
+  globalsSelect: {
+    home: HomeSelect<false> | HomeSelect<true>;
+    about: AboutSelect<false> | AboutSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -450,6 +456,206 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home".
+ */
+export interface Home {
+  id: number;
+  tagline?: string | null;
+  bioPara1?: string | null;
+  companies?:
+    | {
+        name: string;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Real project covers for the infinite-scroll strip. Leave empty to keep showing placeholder tiles.
+   */
+  marqueeImages?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Only used while marqueeImages is empty.
+   */
+  marqueePlaceholderCount?: number | null;
+  testimonials?:
+    | {
+        quote: string;
+        name: string;
+        role?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about".
+ */
+export interface About {
+  id: number;
+  heroBio?: string | null;
+  currently?: string | null;
+  stats?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Real photos for the infinite-scroll strip. Leave empty to keep showing placeholder tiles.
+   */
+  photos?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Only used while photos is empty.
+   */
+  photoPlaceholderCount?: number | null;
+  storyParagraphs?:
+    | {
+        paragraph: string;
+        id?: string | null;
+      }[]
+    | null;
+  closingParagraph?: string | null;
+  experience?:
+    | {
+        role: string;
+        company: string;
+        period?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  howIWork?:
+    | {
+        title: string;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  skills?:
+    | {
+        skill: string;
+        id?: string | null;
+      }[]
+    | null;
+  certifications?:
+    | {
+        title: string;
+        issuer?: string | null;
+        date?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home_select".
+ */
+export interface HomeSelect<T extends boolean = true> {
+  tagline?: T;
+  bioPara1?: T;
+  companies?:
+    | T
+    | {
+        name?: T;
+        url?: T;
+        id?: T;
+      };
+  marqueeImages?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  marqueePlaceholderCount?: T;
+  testimonials?:
+    | T
+    | {
+        quote?: T;
+        name?: T;
+        role?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about_select".
+ */
+export interface AboutSelect<T extends boolean = true> {
+  heroBio?: T;
+  currently?: T;
+  stats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  photos?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  photoPlaceholderCount?: T;
+  storyParagraphs?:
+    | T
+    | {
+        paragraph?: T;
+        id?: T;
+      };
+  closingParagraph?: T;
+  experience?:
+    | T
+    | {
+        role?: T;
+        company?: T;
+        period?: T;
+        id?: T;
+      };
+  howIWork?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  skills?:
+    | T
+    | {
+        skill?: T;
+        id?: T;
+      };
+  certifications?:
+    | T
+    | {
+        title?: T;
+        issuer?: T;
+        date?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
