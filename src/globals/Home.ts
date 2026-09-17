@@ -28,25 +28,6 @@ export const Home: GlobalConfig = {
       ],
     },
     {
-      name: "marqueeImages",
-      type: "array",
-      label: "Marquee images",
-      admin: {
-        description:
-          "Real project covers for the infinite-scroll strip. Leave empty to keep showing placeholder tiles.",
-      },
-      fields: [{ name: "image", type: "upload", relationTo: "media", required: true }],
-    },
-    {
-      name: "marqueePlaceholderCount",
-      type: "number",
-      label: "Placeholder tile count",
-      defaultValue: 4,
-      admin: {
-        description: "Only used while marqueeImages is empty.",
-      },
-    },
-    {
       name: "selectedWorks",
       type: "relationship",
       relationTo: "projects",

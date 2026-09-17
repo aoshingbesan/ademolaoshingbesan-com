@@ -4,6 +4,7 @@ import * as migration_20260917_090402_add_project_slug from './20260917_090402_a
 import * as migration_20260917_103202_remove_case_study_field from './20260917_103202_remove_case_study_field';
 import * as migration_20260917_103256_add_case_study_blocks from './20260917_103256_add_case_study_blocks';
 import * as migration_20260917_123928_separate_selected_works from './20260917_123928_separate_selected_works';
+import * as migration_20260917_125708_remove_home_marquee_fields from './20260917_125708_remove_home_marquee_fields';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20260917_123928_separate_selected_works.up,
     down: migration_20260917_123928_separate_selected_works.down,
-    name: '20260917_123928_separate_selected_works'
+    name: '20260917_123928_separate_selected_works',
+  },
+  {
+    up: migration_20260917_125708_remove_home_marquee_fields.up,
+    down: migration_20260917_125708_remove_home_marquee_fields.down,
+    name: '20260917_125708_remove_home_marquee_fields'
   },
 ];

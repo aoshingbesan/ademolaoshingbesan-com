@@ -142,8 +142,6 @@ export type PayloadHome = {
   tagline?: string | null;
   bioPara1?: string | null;
   companies?: { name: string; url?: string | null }[] | null;
-  marqueeImages?: { image?: MediaDoc }[] | null;
-  marqueePlaceholderCount?: number | null;
   // Curated picks (max 4, enforced in the Home global's own validation) that
   // reference real Project docs — same case study, same /projects/<slug>
   // page. depth: 2 on getHome() below is what resolves these to full
@@ -155,12 +153,6 @@ export type PayloadHome = {
 export async function getHome(): Promise<PayloadHome> {
   const payload = await getClient();
   return (await payload.findGlobal({ slug: "home", depth: 2 })) as PayloadHome;
-}
-
-export function homeMarqueeImageUrls(home: PayloadHome): string[] {
-  return (home.marqueeImages ?? [])
-    .map((item) => mediaUrl(item.image))
-    .filter((url): url is string => Boolean(url));
 }
 
 export type PayloadAbout = {

@@ -639,19 +639,6 @@ export interface Home {
       }[]
     | null;
   /**
-   * Real project covers for the infinite-scroll strip. Leave empty to keep showing placeholder tiles.
-   */
-  marqueeImages?:
-    | {
-        image: number | Media;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Only used while marqueeImages is empty.
-   */
-  marqueePlaceholderCount?: number | null;
-  /**
    * Pick up to 4 projects to feature here, in order. Each links straight to its case study — the live-site link (if any) lives on that case study page, not here.
    */
   selectedWorks?: (number | Project)[] | null;
@@ -747,13 +734,6 @@ export interface HomeSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
-  marqueeImages?:
-    | T
-    | {
-        image?: T;
-        id?: T;
-      };
-  marqueePlaceholderCount?: T;
   selectedWorks?: T;
   testimonials?:
     | T
