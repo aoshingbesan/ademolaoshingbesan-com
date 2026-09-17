@@ -86,13 +86,13 @@ export default async function AboutPage() {
 
           {/* GitHub contribution graph */}
           <h2 className="mt-16 text-2xl font-medium text-zinc-900">GitHub</h2>
-          <div className="mt-6 overflow-hidden rounded-3xl border border-zinc-200 p-6 sm:p-8">
+          <div className="mt-6 overflow-hidden rounded-3xl p-6 sm:p-8">
             <div className="overflow-x-auto">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`https://ghchart.rshah.org/4f46e5/${site.githubUsername}`}
                 alt={`${site.githubUsername}'s GitHub contribution graph`}
-                className="h-auto w-full min-w-[640px]"
+                className="h-40 w-auto sm:h-52"
               />
             </div>
             <a
