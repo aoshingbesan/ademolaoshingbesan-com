@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { site } from "@/lib/site-data";
-import { LiveTime } from "@/components/local-clock";
 
 const NAV_ITEMS = [
   { label: "home", href: "/" },
@@ -71,7 +70,7 @@ export function SiteNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="px-6 py-6 sm:px-10">
+    <nav className="sticky top-0 z-50 bg-white px-6 py-6 sm:px-10">
       <div className="relative mx-auto flex max-w-5xl items-center justify-between">
         <div className="hidden items-center gap-5 font-mono text-sm sm:flex sm:gap-7">
           {NAV_ITEMS.map((item) => {
@@ -92,16 +91,7 @@ export function SiteNav() {
           })}
         </div>
 
-        <LiveTime className="absolute left-1/2 hidden -translate-x-1/2 font-mono text-sm text-zinc-400 sm:block" />
-
         <div className="flex items-center gap-4">
-          <Link
-            href="/"
-            aria-label="Home"
-            className="flex h-5 w-5 items-center justify-center rounded-[5px] bg-zinc-900 font-mono text-[9px] font-medium text-white"
-          >
-            AO
-          </Link>
           <a
             href={`mailto:${site.email}`}
             aria-label="Email"
