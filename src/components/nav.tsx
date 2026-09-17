@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { site } from "@/lib/site-data";
+import { LiveTime } from "@/components/local-clock";
 
 const NAV_ITEMS = [
   { label: "home", href: "/" },
@@ -48,12 +49,30 @@ function DribbbleIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
+function MailIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden
+    >
+      <rect x="2" y="4" width="20" height="16" rx="2.5" />
+      <path d="m3 6 9 6 9-6" />
+    </svg>
+  );
+}
+
 export function SiteNav() {
   const pathname = usePathname();
 
   return (
     <nav className="px-6 py-6 sm:px-10">
-      <div className="mx-auto flex max-w-5xl items-center justify-between">
+      <div className="relative mx-auto flex max-w-5xl items-center justify-between">
         <div className="hidden items-center gap-5 font-mono text-sm sm:flex sm:gap-7">
           {NAV_ITEMS.map((item) => {
             const active = pathname === item.href;
@@ -73,6 +92,8 @@ export function SiteNav() {
           })}
         </div>
 
+        <LiveTime className="absolute left-1/2 hidden -translate-x-1/2 font-mono text-sm text-zinc-400 sm:block" />
+
         <div className="flex items-center gap-4">
           <Link
             href="/"
@@ -81,6 +102,13 @@ export function SiteNav() {
           >
             AO
           </Link>
+          <a
+            href={`mailto:${site.email}`}
+            aria-label="Email"
+            className="text-zinc-400 transition-colors hover:text-zinc-900"
+          >
+            <MailIcon />
+          </a>
           <a
             href={site.links.dribbble}
             target="_blank"

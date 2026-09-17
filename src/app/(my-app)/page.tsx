@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { LiveTime } from "@/components/local-clock";
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
 import { site } from "@/lib/site-data";
@@ -40,24 +39,6 @@ const placeholderFeaturedProjects: FeaturedProject[] = [
 const quietLink =
   "underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-zinc-900";
 
-function ArrowUpRightSmall() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-3.5 w-3.5"
-      aria-hidden
-    >
-      <path d="M7 17 17 7" />
-      <path d="M8 7h9v9" />
-    </svg>
-  );
-}
-
 export default async function HomePreview() {
   const [payloadFeatured, home] = await Promise.all([getFeaturedProjects(), getHome()]);
   const featuredProjects = payloadFeatured.length
@@ -88,36 +69,23 @@ export default async function HomePreview() {
       <section className="border-b border-zinc-100 bg-white px-6 py-16 sm:px-10 sm:py-24">
         <div className="mx-auto max-w-5xl">
           <div className="max-w-3xl">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div className="flex items-center gap-4">
-              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-zinc-200">
-                <Image
-                  src={site.photo}
-                  alt={site.name}
-                  fill
-                  sizes="64px"
-                  className="object-cover"
-                />
-              </div>
-              <div>
-                <p className="text-3xl font-medium leading-tight text-zinc-900">
-                  {site.name}
-                </p>
-                <p className="mt-1 text-sm text-zinc-500">
-                  also known as {site.popularKnownAs}
-                </p>
-              </div>
+          <div className="flex items-center gap-4">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-zinc-200">
+              <Image
+                src={site.photo}
+                alt={site.name}
+                fill
+                sizes="64px"
+                className="object-cover"
+              />
             </div>
-
-            <div className="text-right">
-              <LiveTime className="block text-sm text-zinc-500" />
-              <a
-                href={`mailto:${site.email}`}
-                className={`mt-1 inline-flex items-center gap-1 text-sm text-zinc-600 ${quietLink}`}
-              >
-                {site.email}
-                <ArrowUpRightSmall />
-              </a>
+            <div>
+              <p className="text-3xl font-medium leading-tight text-zinc-900">
+                {site.name}
+              </p>
+              <p className="mt-1 text-sm text-zinc-500">
+                also known as {site.popularKnownAs}
+              </p>
             </div>
           </div>
 
@@ -125,7 +93,7 @@ export default async function HomePreview() {
 
           <p className="mt-6 text-xl leading-8 text-zinc-500">{home.bioPara1}</p>
 
-          <p className="mt-6 max-w-2xl text-xl leading-8 text-zinc-900">
+          <p className="mt-6 max-w-2xl text-base leading-7 text-zinc-900">
             <span className="font-semibold">Clients:</span>{" "}
             {companies.map((company, i) => (
               <span key={company.name} className="text-zinc-500">
