@@ -196,23 +196,116 @@ export interface Project {
   coverImage?: (number | null) | Media;
   liveUrl?: string | null;
   /**
-   * Full case study body — migrated from the Framer site.
+   * e.g. "Professional", "Side project"
    */
-  caseStudy?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+  projectType?: string | null;
+  /**
+   * e.g. "May – Jun 2026"
+   */
+  timeline?: string | null;
+  /**
+   * One line per row, e.g. "Lead Product Designer (Me)"
+   */
+  team?:
+    | {
+        line: string;
+        id?: string | null;
+      }[]
+    | null;
+  tools?:
+    | {
+        line: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Bulleted list, one per row.
+   */
+  whatIDid?:
+    | {
+        line: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The narrative body — add as many sections as this project needs, in any order.
+   */
+  content?:
+    | (
+        | {
+            /**
+             * Small uppercase label above the heading, e.g. "Problem"
+             */
+            eyebrow?: string | null;
+            heading?: string | null;
+            body?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'textSection';
+          }
+        | {
+            /**
+             * e.g. "Most homeowners already expect this to go wrong"
+             */
+            eyebrow?: string | null;
+            stats?:
+              | {
+                  /**
+                   * e.g. "70%"
+                   */
+                  value: string;
+                  label: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Small source line under the cards, optional.
+             */
+            citation?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'statRow';
+          }
+        | {
+            columns?: ('1' | '2') | null;
+            items?:
+              | {
+                  image: number | Media;
+                  /**
+                   * e.g. "1. Scope"
+                   */
+                  title?: string | null;
+                  caption?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'imageGrid';
+          }
+        | {
+            image: number | Media;
+            caption?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'image';
+          }
+      )[]
+    | null;
   featured?: boolean | null;
   /**
    * Lower numbers show first.
@@ -393,7 +486,77 @@ export interface ProjectsSelect<T extends boolean = true> {
   description?: T;
   coverImage?: T;
   liveUrl?: T;
-  caseStudy?: T;
+  projectType?: T;
+  timeline?: T;
+  team?:
+    | T
+    | {
+        line?: T;
+        id?: T;
+      };
+  tools?:
+    | T
+    | {
+        line?: T;
+        id?: T;
+      };
+  whatIDid?:
+    | T
+    | {
+        line?: T;
+        id?: T;
+      };
+  content?:
+    | T
+    | {
+        textSection?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              body?: T;
+              id?: T;
+              blockName?: T;
+            };
+        statRow?:
+          | T
+          | {
+              eyebrow?: T;
+              stats?:
+                | T
+                | {
+                    value?: T;
+                    label?: T;
+                    id?: T;
+                  };
+              citation?: T;
+              id?: T;
+              blockName?: T;
+            };
+        imageGrid?:
+          | T
+          | {
+              columns?: T;
+              items?:
+                | T
+                | {
+                    image?: T;
+                    title?: T;
+                    caption?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        image?:
+          | T
+          | {
+              image?: T;
+              caption?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
   featured?: T;
   order?: T;
   updatedAt?: T;

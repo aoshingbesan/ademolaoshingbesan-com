@@ -1,5 +1,7 @@
 import type { CollectionConfig } from "payload";
 
+import { caseStudyBlocks } from "../blocks/CaseStudyBlocks";
+
 // Auto-generate the slug from the title whenever the title changes and the
 // slug hasn't been hand-edited — same convention as Sanity's `source: title`
 // slug field, just implemented as a hook since Payload has no built-in one.
@@ -69,9 +71,42 @@ export const Projects: CollectionConfig = {
       label: "Live site URL",
     },
     {
-      name: "caseStudy",
-      type: "richText",
-      admin: { description: "Full case study body — migrated from the Framer site." },
+      name: "projectType",
+      type: "text",
+      admin: { description: 'e.g. "Professional", "Side project"' },
+    },
+    {
+      name: "timeline",
+      type: "text",
+      admin: { description: 'e.g. "May – Jun 2026"' },
+    },
+    {
+      name: "team",
+      type: "array",
+      admin: { description: 'One line per row, e.g. "Lead Product Designer (Me)"' },
+      fields: [{ name: "line", type: "text", required: true }],
+    },
+    {
+      name: "tools",
+      type: "array",
+      fields: [{ name: "line", type: "text", required: true }],
+    },
+    {
+      name: "whatIDid",
+      type: "array",
+      label: "What I Did",
+      admin: { description: "Bulleted list, one per row." },
+      fields: [{ name: "line", type: "text", required: true }],
+    },
+    {
+      name: "content",
+      type: "blocks",
+      label: "Case Study Content",
+      admin: {
+        description:
+          "The narrative body — add as many sections as this project needs, in any order.",
+      },
+      blocks: caseStudyBlocks,
     },
     {
       name: "featured",

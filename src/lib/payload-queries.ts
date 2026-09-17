@@ -25,7 +25,12 @@ export type PayloadProject = {
   description?: string | null;
   coverImage?: MediaDoc;
   liveUrl?: string | null;
-  caseStudy?: Project["caseStudy"];
+  projectType?: string | null;
+  timeline?: string | null;
+  team?: { line: string }[] | null;
+  tools?: { line: string }[] | null;
+  whatIDid?: { line: string }[] | null;
+  content?: Project["content"];
   featured?: boolean | null;
 };
 
@@ -63,16 +68,12 @@ export async function getProjectBySlug(slug: string): Promise<PayloadProject | n
   return (docs[0] as PayloadProject) ?? null;
 }
 
-// Lexical's empty-editor state is a single empty paragraph, not `null` — a
-// project with no case study written yet still has *a* value here, so check
-// for actual content rather than just truthiness.
 export function hasCaseStudy(project: PayloadProject): boolean {
-  const root = project.caseStudy?.root;
-  if (!root?.children?.length) return false;
-  return root.children.some((node) => {
-    const children = (node as { children?: unknown[] }).children;
-    return Boolean(children && children.length > 0);
-  });
+  return Boolean(project.content && project.content.length > 0);
+}
+
+export function mediaImageUrl(media: MediaDoc): string | undefined {
+  return mediaUrl(media);
 }
 
 // Second arg kept for call-site parity with the old Sanity helper (which used
