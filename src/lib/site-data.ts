@@ -12,6 +12,9 @@ export const site = {
   // TODO(Ademola): drop your resume PDF at public/resume.pdf — this path will
   // then just work.
   resumeUrl: "/resume.pdf",
+  // TODO(Ademola): confirm this is the right GitHub handle — inferred from
+  // this repo's own remote (github.com/aoshingbesan/...).
+  githubUsername: "aoshingbesan",
   links: {
     linkedin: "https://www.linkedin.com/in/ademola-oshingbesan-87548121b/",
     framer: "https://ademolaoshingbesan.framer.website/",

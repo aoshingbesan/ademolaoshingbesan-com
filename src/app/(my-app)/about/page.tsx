@@ -1,6 +1,7 @@
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
 import { getAbout, aboutPhotoUrls } from "@/lib/payload-queries";
+import { site } from "@/lib/site-data";
 
 export const revalidate = 60;
 
@@ -82,6 +83,27 @@ export default async function AboutPage() {
             </p>
           ))}
           <p className="mt-5 text-lg leading-8 text-zinc-500">{about.closingParagraph}</p>
+
+          {/* GitHub contribution graph */}
+          <h2 className="mt-16 text-2xl font-medium text-zinc-900">GitHub</h2>
+          <div className="mt-6 overflow-hidden rounded-3xl border border-zinc-200 p-6 sm:p-8">
+            <div className="overflow-x-auto">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`https://ghchart.rshah.org/4f46e5/${site.githubUsername}`}
+                alt={`${site.githubUsername}'s GitHub contribution graph`}
+                className="h-auto w-full min-w-[640px]"
+              />
+            </div>
+            <a
+              href={`https://github.com/${site.githubUsername}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-block text-sm font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-zinc-900"
+            >
+              @{site.githubUsername} on GitHub →
+            </a>
+          </div>
 
           {/* Experience */}
           <h2 className="mt-16 text-2xl font-medium text-zinc-900">
