@@ -1,7 +1,7 @@
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
 import { ProjectsGrid, type Project } from "@/components/projects-grid";
-import { getProjects, projectCoverImageUrl, hasCaseStudy } from "@/lib/payload-queries";
+import { getProjects, getHome, projectCoverImageUrl, hasCaseStudy } from "@/lib/payload-queries";
 
 export const revalidate = 60;
 
@@ -41,9 +41,22 @@ const placeholderProjects: Project[] = [
 /* ------------------------------------------------------------------ */
 
 export default async function ProjectsPage() {
-  const payloadProjects = await getProjects();
-  const projects: Project[] = payloadProjects.length
-    ? payloadProjects.map((p) => ({
+  const [allProjects, home] = await Promise.all([getProjects(), getHome()]);
+
+  // /projects is "the rest" — whatever's currently picked for Home's
+  // Selected Works lives there instead, not duplicated here too.
+  const selectedWorkIds = new Set((home.selectedWorks ?? []).map((p) => p.id));
+  const payloadProjects = allProjects.filter((p) => !selectedWorkIds.has(p.id));
+
+  // Three distinct states: CMS genuinely empty (show placeholders, same as
+  // every other page), real projects exist but all of them are currently on
+  // Home (a real empty state, not fake TODO cards), or the normal case.
+  const cmsEmpty = allProjects.length === 0;
+  const allCurrentlySelected = !cmsEmpty && payloadProjects.length === 0;
+
+  const projects: Project[] = cmsEmpty
+    ? placeholderProjects
+    : payloadProjects.map((p) => ({
         title: p.title,
         year: p.year ?? "",
         category: p.category ?? "Uncategorized",
@@ -52,8 +65,7 @@ export default async function ProjectsPage() {
         coverImageUrl: projectCoverImageUrl(p),
         slug: p.slug ?? undefined,
         hasCaseStudy: hasCaseStudy(p),
-      }))
-    : placeholderProjects;
+      }));
 
   return (
     <div className="flex flex-1 flex-col bg-white">
@@ -65,12 +77,20 @@ export default async function ProjectsPage() {
             Projects
           </h1>
           <p className="mt-3 max-w-md text-sm text-zinc-500">
-            Case studies below are placeholders — real write-ups are being migrated and
-            restructured from the Framer portfolio.
+            {cmsEmpty
+              ? "Case studies below are placeholders — real write-ups are being migrated and restructured from the Framer portfolio."
+              : "The rest of the archive — see Home for the current Selected Works."}
           </p>
 
           <div className="mt-10">
-            <ProjectsGrid projects={projects} />
+            {allCurrentlySelected ? (
+              <p className="text-[15px] leading-6 text-zinc-500">
+                Every current project is featured in Selected Works on the homepage right
+                now — check back soon for more.
+              </p>
+            ) : (
+              <ProjectsGrid projects={projects} />
+            )}
           </div>
         </div>
       </section>
