@@ -86,7 +86,8 @@ export default async function HomePreview() {
       {/* HERO — quiet, letter-style (abatisamuel.pro reference)      */}
       {/* ---------------------------------------------------------- */}
       <section className="border-b border-zinc-100 bg-white px-6 py-14 sm:px-10 sm:py-20">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-5xl">
+          <div className="max-w-3xl">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="flex items-center gap-3">
               <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-zinc-200">
@@ -140,6 +141,7 @@ export default async function HomePreview() {
               </span>
             ))}
           </p>
+          </div>
         </div>
       </section>
 
