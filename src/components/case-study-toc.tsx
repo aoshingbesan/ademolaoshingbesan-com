@@ -2,9 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Sticky scroll-spy rail down the left edge, listing each Text Section's
-// eyebrow label and highlighting whichever one is currently in view.
-// Only rendered on wide screens — there's nowhere for it to sit otherwise.
+// Scroll-spy rail listing each Text Section's eyebrow label, highlighting
+// whichever one is currently in view. `position: sticky` (not `fixed`) so it
+// only holds in place while its containing block — the case study content
+// section, see the [slug] page — is on screen, then scrolls away naturally
+// with the rest of that section instead of floating over the hero or the
+// next-project footer. Only rendered on wide screens, in the layout's own
+// left gutter column — see the grid in the page that renders this.
 export function CaseStudyToc({ items }: { items: { id: string; label: string }[] }) {
   const [activeId, setActiveId] = useState(items[0]?.id);
   const observer = useRef<IntersectionObserver | null>(null);
@@ -42,10 +46,7 @@ export function CaseStudyToc({ items }: { items: { id: string; label: string }[]
   if (items.length < 1) return null;
 
   return (
-    <nav
-      aria-label="Case study sections"
-      className="fixed left-8 top-1/2 hidden -translate-y-1/2 xl:block"
-    >
+    <nav aria-label="Case study sections" className="sticky top-24">
       <ul className="space-y-3 border-l border-zinc-200">
         {items.map((item) => {
           const active = item.id === activeId;

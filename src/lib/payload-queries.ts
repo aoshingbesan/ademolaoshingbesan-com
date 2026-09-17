@@ -68,6 +68,33 @@ export async function getProjectBySlug(slug: string): Promise<PayloadProject | n
   return (docs[0] as PayloadProject) ?? null;
 }
 
+export type AdjacentProject = { title: string; slug: string };
+
+// Previous/next in the same `order` sequence used everywhere else on the
+// site — so "next project" matches the order they appear in on /projects.
+export async function getAdjacentProjects(currentId: string | number): Promise<{
+  previous: AdjacentProject | null;
+  next: AdjacentProject | null;
+}> {
+  const payload = await getClient();
+  const { docs } = await payload.find({
+    collection: "projects",
+    sort: "order",
+    limit: 100,
+    depth: 0,
+  });
+  const withSlug = docs.filter((d) => d.slug) as (PayloadProject & { slug: string })[];
+  const index = withSlug.findIndex((d) => d.id === currentId);
+  if (index === -1) return { previous: null, next: null };
+
+  const previous = index > 0 ? withSlug[index - 1] : null;
+  const next = index < withSlug.length - 1 ? withSlug[index + 1] : null;
+  return {
+    previous: previous ? { title: previous.title, slug: previous.slug } : null,
+    next: next ? { title: next.title, slug: next.slug } : null,
+  };
+}
+
 export function hasCaseStudy(project: PayloadProject): boolean {
   return Boolean(project.content && project.content.length > 0);
 }
