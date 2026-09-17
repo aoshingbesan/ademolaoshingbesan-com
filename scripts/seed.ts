@@ -22,7 +22,6 @@ const projects = [
     category: "Product Design",
     description: "Placeholder — migrate from Framer once restructured.",
     order: 1,
-    featured: true,
   },
   {
     title: "Project Two",
@@ -30,7 +29,6 @@ const projects = [
     category: "AI Automation",
     description: "Placeholder — migrate from Framer once restructured.",
     order: 2,
-    featured: true,
   },
   {
     title: "Project Three",
@@ -38,7 +36,6 @@ const projects = [
     category: "Web",
     description: "Placeholder — migrate from Framer once restructured.",
     order: 3,
-    featured: true,
   },
   {
     title: "Project Four",
@@ -46,7 +43,6 @@ const projects = [
     category: "Product Design",
     description: "Placeholder — migrate from Framer once restructured.",
     order: 4,
-    featured: true,
   },
 ];
 

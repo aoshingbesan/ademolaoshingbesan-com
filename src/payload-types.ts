@@ -306,7 +306,6 @@ export interface Project {
           }
       )[]
     | null;
-  featured?: boolean | null;
   /**
    * Lower numbers show first.
    */
@@ -557,7 +556,6 @@ export interface ProjectsSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
-  featured?: T;
   order?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -653,6 +651,10 @@ export interface Home {
    * Only used while marqueeImages is empty.
    */
   marqueePlaceholderCount?: number | null;
+  /**
+   * Pick up to 4 projects to feature here, in order. Each links straight to its case study — the live-site link (if any) lives on that case study page, not here.
+   */
+  selectedWorks?: (number | Project)[] | null;
   testimonials?:
     | {
         quote: string;
@@ -752,6 +754,7 @@ export interface HomeSelect<T extends boolean = true> {
         id?: T;
       };
   marqueePlaceholderCount?: T;
+  selectedWorks?: T;
   testimonials?:
     | T
     | {

@@ -47,6 +47,22 @@ export const Home: GlobalConfig = {
       },
     },
     {
+      name: "selectedWorks",
+      type: "relationship",
+      relationTo: "projects",
+      hasMany: true,
+      admin: {
+        description:
+          "Pick up to 4 projects to feature here, in order. Each links straight to its case study — the live-site link (if any) lives on that case study page, not here.",
+      },
+      validate: (value) => {
+        if (Array.isArray(value) && value.length > 4) {
+          return "Choose at most 4 projects for Selected Works.";
+        }
+        return true;
+      },
+    },
+    {
       name: "testimonials",
       type: "array",
       fields: [

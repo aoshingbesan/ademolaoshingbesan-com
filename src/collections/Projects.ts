@@ -20,7 +20,7 @@ export const Projects: CollectionConfig = {
   },
   admin: {
     useAsTitle: "title",
-    defaultColumns: ["title", "category", "year", "featured"],
+    defaultColumns: ["title", "category", "year", "order"],
   },
   fields: [
     {
@@ -107,12 +107,6 @@ export const Projects: CollectionConfig = {
           "The narrative body — add as many sections as this project needs, in any order.",
       },
       blocks: caseStudyBlocks,
-    },
-    {
-      name: "featured",
-      type: "checkbox",
-      label: "Featured on Home",
-      defaultValue: false,
     },
     {
       name: "order",

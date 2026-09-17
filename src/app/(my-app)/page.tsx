@@ -2,12 +2,7 @@ import Image from "next/image";
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
 import { site } from "@/lib/site-data";
-import {
-  getFeaturedProjects,
-  projectCoverImageUrl,
-  getHome,
-  hasCaseStudy,
-} from "@/lib/payload-queries";
+import { projectCoverImageUrl, getHome } from "@/lib/payload-queries";
 
 // Local API reads bypass fetch caching, so Next can't infer a revalidation
 // window on its own — set one explicitly so new Studio content shows up
@@ -21,7 +16,6 @@ type FeaturedProject = {
   description: string;
   coverImageUrl?: string;
   slug?: string;
-  hasCaseStudy?: boolean;
 };
 
 // Fallback shown only if the Home global has never been saved in Studio.
@@ -40,16 +34,16 @@ const quietLink =
   "underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-zinc-900";
 
 export default async function HomePreview() {
-  const [payloadFeatured, home] = await Promise.all([getFeaturedProjects(), getHome()]);
-  const featuredProjects = payloadFeatured.length
-    ? payloadFeatured.map((p) => ({
+  const home = await getHome();
+  const selectedWorks = home.selectedWorks ?? [];
+  const featuredProjects = selectedWorks.length
+    ? selectedWorks.map((p) => ({
         title: p.title,
         category: p.category ?? "Uncategorized",
         year: p.year ?? "",
         description: p.description ?? "",
         coverImageUrl: projectCoverImageUrl(p, 1200),
         slug: p.slug ?? undefined,
-        hasCaseStudy: hasCaseStudy(p),
       }))
     : placeholderFeaturedProjects;
 
@@ -150,7 +144,7 @@ export default async function HomePreview() {
                   {project.description}
                 </p>
                 <a
-                  href={project.slug && project.hasCaseStudy ? `/projects/${project.slug}` : "/projects"}
+                  href={project.slug ? `/projects/${project.slug}` : "/projects"}
                   className={`mt-3 inline-block text-sm font-medium text-zinc-900 ${quietLink}`}
                 >
                   Read Case Study →

@@ -31,25 +31,12 @@ export type PayloadProject = {
   tools?: { line: string }[] | null;
   whatIDid?: { line: string }[] | null;
   content?: Project["content"];
-  featured?: boolean | null;
 };
 
 export async function getProjects(): Promise<PayloadProject[]> {
   const payload = await getClient();
   const { docs } = await payload.find({
     collection: "projects",
-    sort: "order",
-    depth: 1,
-    limit: 100,
-  });
-  return docs as PayloadProject[];
-}
-
-export async function getFeaturedProjects(): Promise<PayloadProject[]> {
-  const payload = await getClient();
-  const { docs } = await payload.find({
-    collection: "projects",
-    where: { featured: { equals: true } },
     sort: "order",
     depth: 1,
     limit: 100,
@@ -157,12 +144,17 @@ export type PayloadHome = {
   companies?: { name: string; url?: string | null }[] | null;
   marqueeImages?: { image?: MediaDoc }[] | null;
   marqueePlaceholderCount?: number | null;
+  // Curated picks (max 4, enforced in the Home global's own validation) that
+  // reference real Project docs — same case study, same /projects/<slug>
+  // page. depth: 2 on getHome() below is what resolves these to full
+  // project objects (with coverImage populated) instead of bare ids.
+  selectedWorks?: PayloadProject[] | null;
   testimonials?: { quote: string; name: string; role?: string | null }[] | null;
 };
 
 export async function getHome(): Promise<PayloadHome> {
   const payload = await getClient();
-  return (await payload.findGlobal({ slug: "home", depth: 1 })) as PayloadHome;
+  return (await payload.findGlobal({ slug: "home", depth: 2 })) as PayloadHome;
 }
 
 export function homeMarqueeImageUrls(home: PayloadHome): string[] {
