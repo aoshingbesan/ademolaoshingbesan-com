@@ -2,11 +2,16 @@ import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
 import { getAbout, aboutPhotoUrls } from "@/lib/payload-queries";
 import { site } from "@/lib/site-data";
+import { getGithubContributionsByYear } from "@/lib/github";
 
 export const revalidate = 60;
 
 export default async function AboutPage() {
-  const about = await getAbout();
+  const [about, contributionsByYear] = await Promise.all([
+    getAbout(),
+    getGithubContributionsByYear(site.githubUsername),
+  ]);
+  const totalContributions = contributionsByYear.reduce((sum, y) => sum + y.count, 0);
 
   const stats = about.stats ?? [];
   const photoUrls = aboutPhotoUrls(about);
@@ -86,15 +91,34 @@ export default async function AboutPage() {
 
           {/* GitHub contribution graph */}
           <h2 className="mt-16 text-2xl font-medium text-zinc-900">GitHub</h2>
-          <div className="mt-6 overflow-hidden rounded-3xl p-6 sm:p-8">
-            <div className="overflow-x-auto">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`https://ghchart.rshah.org/4f46e5/${site.githubUsername}`}
-                alt={`${site.githubUsername}'s GitHub contribution graph`}
-                className="h-40 w-auto sm:h-52"
-              />
+
+          <div className="mt-6 flex flex-wrap items-baseline gap-x-10 gap-y-4">
+            <div>
+              <p className="text-3xl font-medium text-zinc-900">
+                {totalContributions.toLocaleString()}
+              </p>
+              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-zinc-400">
+                Total contributions
+              </p>
             </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-1">
+              {contributionsByYear.map(({ year, count }) => (
+                <p key={year} className="text-sm text-zinc-500">
+                  {year} <span className="font-medium text-zinc-900">{count.toLocaleString()}</span>
+                </p>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-8 overflow-x-auto">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`https://ghchart.rshah.org/4f46e5/${site.githubUsername}`}
+              alt={`${site.githubUsername}'s GitHub contribution graph`}
+              className="h-auto w-full min-w-[640px]"
+            />
+          </div>
+          <div>
             <a
               href={`https://github.com/${site.githubUsername}`}
               target="_blank"
