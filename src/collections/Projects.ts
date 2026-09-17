@@ -1,5 +1,16 @@
 import type { CollectionConfig } from "payload";
 
+// Auto-generate the slug from the title whenever the title changes and the
+// slug hasn't been hand-edited — same convention as Sanity's `source: title`
+// slug field, just implemented as a hook since Payload has no built-in one.
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export const Projects: CollectionConfig = {
   slug: "projects",
   access: {
@@ -14,6 +25,24 @@ export const Projects: CollectionConfig = {
       name: "title",
       type: "text",
       required: true,
+    },
+    {
+      name: "slug",
+      type: "text",
+      unique: true,
+      admin: {
+        position: "sidebar",
+        description: "Used in the case study URL (/projects/<slug>). Auto-filled from the title.",
+      },
+      hooks: {
+        beforeValidate: [
+          ({ value, data }) => {
+            if (value) return slugify(value);
+            if (data?.title) return slugify(data.title as string);
+            return value;
+          },
+        ],
+      },
     },
     {
       name: "year",

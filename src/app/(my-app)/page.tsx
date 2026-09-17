@@ -3,7 +3,12 @@ import { LiveTime } from "@/components/local-clock";
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
 import { site } from "@/lib/site-data";
-import { getFeaturedProjects, projectCoverImageUrl, getHome } from "@/lib/payload-queries";
+import {
+  getFeaturedProjects,
+  projectCoverImageUrl,
+  getHome,
+  hasCaseStudy,
+} from "@/lib/payload-queries";
 
 // Local API reads bypass fetch caching, so Next can't infer a revalidation
 // window on its own — set one explicitly so new Studio content shows up
@@ -16,6 +21,8 @@ type FeaturedProject = {
   year: string;
   description: string;
   coverImageUrl?: string;
+  slug?: string;
+  hasCaseStudy?: boolean;
 };
 
 // Fallback shown only if the Home global has never been saved in Studio.
@@ -60,6 +67,8 @@ export default async function HomePreview() {
         year: p.year ?? "",
         description: p.description ?? "",
         coverImageUrl: projectCoverImageUrl(p, 1200),
+        slug: p.slug ?? undefined,
+        hasCaseStudy: hasCaseStudy(p),
       }))
     : placeholderFeaturedProjects;
 
@@ -171,7 +180,7 @@ export default async function HomePreview() {
                   {project.description}
                 </p>
                 <a
-                  href="/projects"
+                  href={project.slug && project.hasCaseStudy ? `/projects/${project.slug}` : "/projects"}
                   className={`mt-3 inline-block text-sm font-medium text-zinc-900 ${quietLink}`}
                 >
                   Read Case Study →

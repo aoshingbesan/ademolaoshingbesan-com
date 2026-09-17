@@ -10,8 +10,12 @@ export type Project = {
   placeholder?: boolean;
   // TODO: set once a project has a real deployed site to link to.
   liveUrl?: string;
-  // Set once a project has a real cover image uploaded in Sanity.
+  // Set once a project has a real cover image uploaded in Payload.
   coverImageUrl?: string;
+  // Set once a project has a slug and written case study body — controls
+  // whether "Read Case Study" is a real link or shown locked/muted.
+  slug?: string;
+  hasCaseStudy?: boolean;
 };
 
 // Slight aspect-ratio variation per card so the two-column masonry doesn't
@@ -107,10 +111,19 @@ export function ProjectsGrid({ projects }: { projects: Project[] }) {
             </p>
 
             <div className="mt-4 flex items-center gap-3 text-sm">
-              <span className="inline-flex items-center gap-1.5 text-zinc-400">
-                <LockIcon />
-                Read Case Study
-              </span>
+              {project.slug && project.hasCaseStudy ? (
+                <a
+                  href={`/projects/${project.slug}`}
+                  className="inline-flex items-center gap-1.5 font-medium text-zinc-900 hover:opacity-70"
+                >
+                  Read Case Study
+                </a>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 text-zinc-400">
+                  <LockIcon />
+                  Read Case Study
+                </span>
+              )}
               <span className="h-4 w-px bg-zinc-300" />
               <a
                 href={project.liveUrl ?? "#"}

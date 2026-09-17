@@ -1,6 +1,7 @@
 import { getPayload } from "payload";
 
 import config from "@payload-config";
+import type { Project } from "@/payload-types";
 
 // Local API — runs directly against Postgres inside this Next.js process,
 // no HTTP round-trip. Only usable from server components/route handlers.
@@ -18,11 +19,13 @@ function mediaUrl(media: MediaDoc): string | undefined {
 export type PayloadProject = {
   id: string | number;
   title: string;
+  slug?: string | null;
   year?: string | null;
   category?: string | null;
   description?: string | null;
   coverImage?: MediaDoc;
   liveUrl?: string | null;
+  caseStudy?: Project["caseStudy"];
   featured?: boolean | null;
 };
 
@@ -47,6 +50,29 @@ export async function getFeaturedProjects(): Promise<PayloadProject[]> {
     limit: 100,
   });
   return docs as PayloadProject[];
+}
+
+export async function getProjectBySlug(slug: string): Promise<PayloadProject | null> {
+  const payload = await getClient();
+  const { docs } = await payload.find({
+    collection: "projects",
+    where: { slug: { equals: slug } },
+    depth: 1,
+    limit: 1,
+  });
+  return (docs[0] as PayloadProject) ?? null;
+}
+
+// Lexical's empty-editor state is a single empty paragraph, not `null` — a
+// project with no case study written yet still has *a* value here, so check
+// for actual content rather than just truthiness.
+export function hasCaseStudy(project: PayloadProject): boolean {
+  const root = project.caseStudy?.root;
+  if (!root?.children?.length) return false;
+  return root.children.some((node) => {
+    const children = (node as { children?: unknown[] }).children;
+    return Boolean(children && children.length > 0);
+  });
 }
 
 // Second arg kept for call-site parity with the old Sanity helper (which used

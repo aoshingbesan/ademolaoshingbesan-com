@@ -1,7 +1,7 @@
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
 import { ProjectsGrid, type Project } from "@/components/projects-grid";
-import { getProjects, projectCoverImageUrl } from "@/lib/payload-queries";
+import { getProjects, projectCoverImageUrl, hasCaseStudy } from "@/lib/payload-queries";
 
 export const revalidate = 60;
 
@@ -50,6 +50,8 @@ export default async function ProjectsPage() {
         description: p.description ?? "",
         liveUrl: p.liveUrl ?? undefined,
         coverImageUrl: projectCoverImageUrl(p),
+        slug: p.slug ?? undefined,
+        hasCaseStudy: hasCaseStudy(p),
       }))
     : placeholderProjects;
 

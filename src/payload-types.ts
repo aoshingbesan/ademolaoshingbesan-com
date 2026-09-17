@@ -181,6 +181,10 @@ export interface Project {
   id: number;
   title: string;
   /**
+   * Used in the case study URL (/projects/<slug>). Auto-filled from the title.
+   */
+  slug?: string | null;
+  /**
    * e.g. "2025"
    */
   year?: string | null;
@@ -383,6 +387,7 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface ProjectsSelect<T extends boolean = true> {
   title?: T;
+  slug?: T;
   year?: T;
   category?: T;
   description?: T;
