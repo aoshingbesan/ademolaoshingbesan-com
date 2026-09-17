@@ -92,23 +92,12 @@ export default async function AboutPage() {
           {/* GitHub contribution graph */}
           <h2 className="mt-16 text-2xl font-medium text-zinc-900">GitHub</h2>
 
-          <div className="mt-6 flex flex-wrap items-baseline gap-x-10 gap-y-4">
-            <div>
-              <p className="text-3xl font-medium text-zinc-900">
-                {totalContributions.toLocaleString()}
-              </p>
-              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-zinc-400">
-                Total contributions
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-1">
-              {contributionsByYear.map(({ year, count }) => (
-                <p key={year} className="text-sm text-zinc-500">
-                  {year} <span className="font-medium text-zinc-900">{count.toLocaleString()}</span>
-                </p>
-              ))}
-            </div>
-          </div>
+          <p className="mt-6 text-3xl font-medium text-zinc-900">
+            {totalContributions.toLocaleString()}{" "}
+            <span className="text-lg font-normal text-zinc-400">
+              in {contributionsByYear.length} years
+            </span>
+          </p>
 
           <div className="mt-8 overflow-x-auto">
             {/* eslint-disable-next-line @next/next/no-img-element */}
