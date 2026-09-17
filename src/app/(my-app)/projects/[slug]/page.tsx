@@ -4,6 +4,7 @@ import { RichText } from "@payloadcms/richtext-lexical/react";
 
 import { SiteNav } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
+import { CaseStudyToc } from "@/components/case-study-toc";
 import {
   getProjectBySlug,
   projectCoverImageUrl,
@@ -12,6 +13,14 @@ import {
 } from "@/lib/payload-queries";
 
 export const revalidate = 60;
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 function ArrowUpRight({ className = "h-3.5 w-3.5" }: { className?: string }) {
   return (
@@ -53,12 +62,32 @@ export default async function ProjectCaseStudyPage({
   const tools = project.tools ?? [];
   const whatIDid = project.whatIDid ?? [];
   const content = project.content ?? [];
+
+  // Anchor ids for each Text Section's eyebrow, deduped in case two blocks
+  // share a label — feeds both the section id and the scroll-spy TOC below.
+  const seenSlugs = new Map<string, number>();
+  const sectionIds = content.map((block) => {
+    if (block.blockType !== "textSection" || !block.eyebrow) return undefined;
+    const base = slugify(block.eyebrow);
+    const count = seenSlugs.get(base) ?? 0;
+    seenSlugs.set(base, count + 1);
+    return count === 0 ? base : `${base}-${count}`;
+  });
+  const tocItems: { id: string; label: string }[] = [];
+  content.forEach((block, i) => {
+    const id = sectionIds[i];
+    if (block.blockType === "textSection" && block.eyebrow && id) {
+      tocItems.push({ id, label: block.eyebrow });
+    }
+  });
   const hasMeta =
     project.projectType || project.timeline || team.length > 0 || tools.length > 0;
 
   return (
     <div className="flex flex-1 flex-col bg-white">
       <SiteNav />
+
+      <CaseStudyToc items={tocItems} />
 
       <section className="px-6 py-16 sm:px-10 sm:py-20">
         <div className="mx-auto max-w-3xl">
@@ -146,7 +175,7 @@ export default async function ProjectCaseStudyPage({
               {content.map((block, i) => {
                 if (block.blockType === "textSection") {
                   return (
-                    <div key={i}>
+                    <div key={i} id={sectionIds[i]} className="scroll-mt-24">
                       {block.eyebrow ? (
                         <p className="text-xs font-medium uppercase tracking-wide text-indigo-600">
                           {block.eyebrow}
