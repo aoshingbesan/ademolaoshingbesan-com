@@ -95,7 +95,7 @@ export default async function AboutPage() {
           <p className="mt-6 text-3xl font-medium text-zinc-900">
             {totalContributions.toLocaleString()}{" "}
             <span className="text-lg font-normal text-zinc-400">
-              in {contributionsByYear.length} years
+              total contributions across {contributionsByYear.length} years
             </span>
           </p>
 
