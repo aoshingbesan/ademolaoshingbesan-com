@@ -39,7 +39,7 @@ export function CaseStudyToc({ items }: { items: { id: string; label: string }[]
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (items.length < 2) return null;
+  if (items.length < 1) return null;
 
   return (
     <nav
