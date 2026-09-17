@@ -85,25 +85,25 @@ export default async function HomePreview() {
       {/* ---------------------------------------------------------- */}
       {/* HERO — quiet, letter-style (abatisamuel.pro reference)      */}
       {/* ---------------------------------------------------------- */}
-      <section className="border-b border-zinc-100 bg-white px-6 py-14 sm:px-10 sm:py-20">
+      <section className="border-b border-zinc-100 bg-white px-6 py-16 sm:px-10 sm:py-24">
         <div className="mx-auto max-w-5xl">
           <div className="max-w-3xl">
           <div className="flex flex-wrap items-start justify-between gap-6">
-            <div className="flex items-center gap-3">
-              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-zinc-200">
+            <div className="flex items-center gap-4">
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-zinc-200">
                 <Image
                   src={site.photo}
                   alt={site.name}
                   fill
-                  sizes="48px"
+                  sizes="64px"
                   className="object-cover"
                 />
               </div>
               <div>
-                <p className="text-2xl font-medium leading-tight text-zinc-900">
+                <p className="text-3xl font-medium leading-tight text-zinc-900">
                   {site.name}
                 </p>
-                <p className="mt-0.5 text-sm text-zinc-500">
+                <p className="mt-1 text-sm text-zinc-500">
                   also known as {site.popularKnownAs}
                 </p>
               </div>
@@ -121,11 +121,11 @@ export default async function HomePreview() {
             </div>
           </div>
 
-          <p className="mt-10 text-xl font-medium leading-8 text-zinc-900">{home.tagline}</p>
+          <p className="mt-12 text-2xl font-medium leading-9 text-zinc-900 sm:text-3xl">{home.tagline}</p>
 
-          <p className="mt-5 text-lg leading-8 text-zinc-500">{home.bioPara1}</p>
+          <p className="mt-6 text-xl leading-8 text-zinc-500">{home.bioPara1}</p>
 
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-zinc-900">
+          <p className="mt-6 max-w-2xl text-xl leading-8 text-zinc-900">
             <span className="font-semibold">Clients:</span>{" "}
             {companies.map((company, i) => (
               <span key={company.name} className="text-zinc-500">

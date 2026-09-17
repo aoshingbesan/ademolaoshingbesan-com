@@ -52,61 +52,63 @@ export function SiteNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex items-center justify-between px-6 py-6 sm:px-10">
-      <div className="hidden items-center gap-5 font-mono text-sm sm:flex sm:gap-7">
-        {NAV_ITEMS.map((item) => {
-          const active = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={
-                active
-                  ? "font-medium text-zinc-900"
-                  : "text-zinc-400 transition-colors hover:text-zinc-600"
-              }
-            >
-              /{item.label}
-            </Link>
-          );
-        })}
-      </div>
+    <nav className="px-6 py-6 sm:px-10">
+      <div className="mx-auto flex max-w-5xl items-center justify-between">
+        <div className="hidden items-center gap-5 font-mono text-sm sm:flex sm:gap-7">
+          {NAV_ITEMS.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={
+                  active
+                    ? "font-medium text-zinc-900"
+                    : "text-zinc-400 transition-colors hover:text-zinc-600"
+                }
+              >
+                /{item.label}
+              </Link>
+            );
+          })}
+        </div>
 
-      <div className="flex items-center gap-4">
-        <Link
-          href="/"
-          aria-label="Home"
-          className="flex h-5 w-5 items-center justify-center rounded-[5px] bg-zinc-900 font-mono text-[9px] font-medium text-white"
-        >
-          AO
-        </Link>
-        <a
-          href={site.links.dribbble}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Dribbble"
-          className="text-zinc-400 transition-colors hover:text-zinc-900"
-        >
-          <DribbbleIcon />
-        </a>
-        <a
-          href={site.links.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="LinkedIn"
-          className="text-zinc-400 transition-colors hover:text-zinc-900"
-        >
-          <LinkedinIcon />
-        </a>
-        <a
-          href={`https://github.com/${site.githubUsername}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="GitHub"
-          className="text-zinc-400 transition-colors hover:text-zinc-900"
-        >
-          <GithubIcon />
-        </a>
+        <div className="flex items-center gap-4">
+          <Link
+            href="/"
+            aria-label="Home"
+            className="flex h-5 w-5 items-center justify-center rounded-[5px] bg-zinc-900 font-mono text-[9px] font-medium text-white"
+          >
+            AO
+          </Link>
+          <a
+            href={site.links.dribbble}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Dribbble"
+            className="text-zinc-400 transition-colors hover:text-zinc-900"
+          >
+            <DribbbleIcon />
+          </a>
+          <a
+            href={site.links.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            className="text-zinc-400 transition-colors hover:text-zinc-900"
+          >
+            <LinkedinIcon />
+          </a>
+          <a
+            href={`https://github.com/${site.githubUsername}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            className="text-zinc-400 transition-colors hover:text-zinc-900"
+          >
+            <GithubIcon />
+          </a>
+        </div>
       </div>
     </nav>
   );
