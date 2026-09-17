@@ -199,7 +199,7 @@ export default async function ProjectCaseStudyPage({
       {/* ============================================================ */}
       <section className="border-t border-zinc-100 px-6 py-16 sm:px-10 sm:py-20">
         {content.length > 0 ? (
-          <div className="mx-auto grid max-w-3xl grid-cols-1 gap-y-16 xl:max-w-none xl:grid-cols-[1fr_48rem_1fr] xl:gap-x-10">
+          <div className="mx-auto grid max-w-3xl grid-cols-1 gap-y-16 xl:max-w-none xl:grid-cols-[minmax(0,1fr)_48rem_minmax(0,1fr)] xl:gap-x-10">
             <div className="hidden xl:block">
               <CaseStudyToc items={tocItems} />
             </div>
