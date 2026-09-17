@@ -139,7 +139,7 @@ export default async function HomePreview() {
       {/* ---------------------------------------------------------- */}
       <section className="border-b border-zinc-100 px-6 py-20 sm:px-10">
         <div className="mx-auto max-w-5xl">
-          <p className="text-sm font-semibold text-indigo-600">Featured</p>
+          <p className="text-sm font-semibold text-indigo-600">Selected Works</p>
 
           <div className="mt-6 grid grid-cols-1 gap-y-12">
             {featuredProjects.map((project) => (
