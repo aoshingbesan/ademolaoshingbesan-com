@@ -61,8 +61,8 @@ function Arrow({ direction, className = "h-4 w-4" }: { direction: "left" | "righ
 function MetaColumn({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <p className="text-xs font-medium uppercase tracking-wide text-zinc-400">{label}</p>
-      <div className="mt-1.5 text-sm text-zinc-700">{children}</div>
+      <p className="text-sm font-medium uppercase tracking-wide text-zinc-400">{label}</p>
+      <div className="mt-2 text-lg text-zinc-700">{children}</div>
     </div>
   );
 }
@@ -146,7 +146,7 @@ export default async function ProjectCaseStudyPage({
           ) : null}
 
           {hasMeta ? (
-            <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 pt-8 sm:grid-cols-4">
+            <div className="mt-10 flex flex-wrap items-start justify-between gap-x-8 gap-y-8 pt-8">
               {project.projectType ? (
                 <MetaColumn label="Project Type">{project.projectType}</MetaColumn>
               ) : null}
