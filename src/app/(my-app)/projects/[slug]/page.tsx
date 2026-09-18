@@ -138,10 +138,10 @@ export default async function ProjectCaseStudyPage({
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-zinc-900 hover:opacity-70"
+              className="mt-5 inline-flex items-center gap-2 text-lg font-medium text-zinc-900 hover:opacity-70"
             >
               View Live Site
-              <ArrowUpRight />
+              <ArrowUpRight className="h-4 w-4" />
             </a>
           ) : null}
 
