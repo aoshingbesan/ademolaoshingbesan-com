@@ -60,7 +60,7 @@ export default async function HomePreview() {
       {/* ---------------------------------------------------------- */}
       {/* HERO — quiet, letter-style (abatisamuel.pro reference)      */}
       {/* ---------------------------------------------------------- */}
-      <section className="border-b border-zinc-100 bg-white px-6 py-16 sm:px-10 sm:py-24">
+      <section className="bg-white px-6 py-16 sm:px-10 sm:py-24">
         <div className="mx-auto max-w-5xl">
           <div className="max-w-3xl">
           <div className="flex items-center gap-4">
@@ -110,7 +110,7 @@ export default async function HomePreview() {
       {/* ---------------------------------------------------------- */}
       {/* FEATURED PROJECT                                            */}
       {/* ---------------------------------------------------------- */}
-      <section className="border-b border-zinc-100 px-6 py-20 sm:px-10">
+      <section className="px-6 py-20 sm:px-10">
         <div className="mx-auto max-w-5xl">
           <p className="text-sm font-semibold text-indigo-600">Selected Works</p>
 
@@ -158,7 +158,7 @@ export default async function HomePreview() {
       {/* ---------------------------------------------------------- */}
       {/* TESTIMONIALS                                                */}
       {/* ---------------------------------------------------------- */}
-      <section className="border-b border-zinc-100 px-6 py-20 sm:px-10">
+      <section className="px-6 py-20 sm:px-10">
         <div className="mx-auto max-w-5xl">
           <p className="max-w-md text-2xl font-medium leading-9 text-zinc-900 sm:text-3xl sm:leading-10">
             Trusted by people and teams across the globe.

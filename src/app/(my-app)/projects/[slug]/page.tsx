@@ -153,7 +153,7 @@ export default async function ProjectCaseStudyPage({
           ) : null}
 
           {hasMeta ? (
-            <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-zinc-100 pt-8 sm:grid-cols-4">
+            <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 pt-8 sm:grid-cols-4">
               {project.projectType ? (
                 <MetaColumn label="Project Type">{project.projectType}</MetaColumn>
               ) : null}
@@ -197,7 +197,7 @@ export default async function ProjectCaseStudyPage({
       {/* 2. CASE STUDY CONTENT — the blocks, with the sticky TOC        */}
       {/*    scoped to just this section (see the grid below)           */}
       {/* ============================================================ */}
-      <section className="border-t border-zinc-100 px-6 py-16 sm:px-10 sm:py-20">
+      <section className="px-6 py-16 sm:px-10 sm:py-20">
         {content.length > 0 ? (
           <div className="mx-auto grid max-w-3xl grid-cols-1 gap-y-16 xl:max-w-none xl:grid-cols-[minmax(0,1fr)_48rem_minmax(0,1fr)] xl:gap-x-10">
             <div className="hidden xl:block">
@@ -343,7 +343,7 @@ export default async function ProjectCaseStudyPage({
       {/* 3. NEXT PROJECT — previous / next                              */}
       {/* ============================================================ */}
       {previous || next ? (
-        <section className="border-t border-zinc-100 px-6 py-10 sm:px-10">
+        <section className="px-6 py-10 sm:px-10">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-6">
             {previous ? (
               <a

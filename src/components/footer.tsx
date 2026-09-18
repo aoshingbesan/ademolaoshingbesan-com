@@ -5,7 +5,7 @@ export function SiteFooter() {
   return (
     <section
       id="contact"
-      className="border-t border-zinc-100 bg-white px-6 py-16 sm:px-10 sm:py-20"
+      className="bg-white px-6 py-16 sm:px-10 sm:py-20"
     >
       <div className="mx-auto max-w-5xl">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
@@ -35,7 +35,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col items-center gap-6 border-t border-zinc-100 pt-8 sm:flex-row sm:justify-between">
+        <div className="mt-16 flex flex-col items-center gap-6 pt-8 sm:flex-row sm:justify-between">
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-zinc-500">
             <a href={site.links.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-zinc-900">
               LinkedIn
