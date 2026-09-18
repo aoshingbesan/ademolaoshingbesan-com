@@ -128,7 +128,7 @@ export default async function ProjectCaseStudyPage({
           </h1>
 
           {project.description ? (
-            <p className="mt-4 max-w-2xl text-lg leading-8 text-zinc-500">
+            <p className="mt-4 text-lg leading-8 text-zinc-500">
               {project.description}
             </p>
           ) : null}
@@ -173,7 +173,7 @@ export default async function ProjectCaseStudyPage({
           {whatIDid.length > 0 ? (
             <div className="mt-16">
               <h2 className="text-2xl font-medium text-zinc-900">What I Did</h2>
-              <ul className="mt-5 max-w-2xl space-y-2.5">
+              <ul className="mt-5 space-y-2.5">
                 {whatIDid.map((item, i) => (
                   <li key={i} className="flex gap-3 text-[15px] leading-6 text-zinc-500">
                     <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-zinc-300" />
