@@ -58,11 +58,11 @@ function Arrow({ direction, className = "h-4 w-4" }: { direction: "left" | "righ
   );
 }
 
-function MetaColumn({ label, children }: { label: string; children: ReactNode }) {
+function MetaRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div>
-      <p className="text-sm font-medium uppercase tracking-wide text-zinc-400">{label}</p>
-      <div className="mt-2 text-lg text-zinc-700">{children}</div>
+    <div className="flex flex-wrap items-baseline gap-x-8 gap-y-1 py-5">
+      <p className="w-40 shrink-0 text-base text-zinc-400">{label}</p>
+      <div className="text-lg text-zinc-900">{children}</div>
     </div>
   );
 }
@@ -146,26 +146,18 @@ export default async function ProjectCaseStudyPage({
           ) : null}
 
           {hasMeta ? (
-            <div className="mt-10 flex flex-wrap items-start justify-between gap-x-8 gap-y-8 pt-8">
+            <div className="mt-10 divide-y divide-zinc-100 border-y border-zinc-100">
               {project.projectType ? (
-                <MetaColumn label="Project Type">{project.projectType}</MetaColumn>
+                <MetaRow label="Project Type">{project.projectType}</MetaRow>
               ) : null}
               {project.timeline ? (
-                <MetaColumn label="Timeline">{project.timeline}</MetaColumn>
+                <MetaRow label="Timeline">{project.timeline}</MetaRow>
               ) : null}
               {team.length > 0 ? (
-                <MetaColumn label="Team">
-                  {team.map((t, i) => (
-                    <p key={i}>{t.line}</p>
-                  ))}
-                </MetaColumn>
+                <MetaRow label="Team">{team.map((t) => t.line).join(" · ")}</MetaRow>
               ) : null}
               {tools.length > 0 ? (
-                <MetaColumn label="Tools">
-                  {tools.map((t, i) => (
-                    <p key={i}>{t.line}</p>
-                  ))}
-                </MetaColumn>
+                <MetaRow label="Tools">{tools.map((t) => t.line).join(" · ")}</MetaRow>
               ) : null}
             </div>
           ) : null}
