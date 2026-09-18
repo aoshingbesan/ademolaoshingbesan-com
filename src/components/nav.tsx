@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { site } from "@/lib/site-data";
 
-const NAV_ITEMS = [
+export const NAV_ITEMS = [
   { label: "home", href: "/" },
   { label: "about", href: "/about" },
   { label: "projects", href: "/projects" },

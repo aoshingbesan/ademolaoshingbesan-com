@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 
-import { SiteNav } from "@/components/nav";
+import { CaseStudyNav } from "@/components/case-study-nav";
 import { SiteFooter } from "@/components/footer";
 import { CaseStudyToc } from "@/components/case-study-toc";
 import {
@@ -105,20 +105,13 @@ export default async function ProjectCaseStudyPage({
 
   return (
     <div className="flex flex-1 flex-col bg-white">
-      <SiteNav />
+      <CaseStudyNav />
 
       {/* ============================================================ */}
       {/* 1. TOP — cover, title, description, meta                      */}
       {/* ============================================================ */}
       <section className="px-6 py-16 sm:px-10 sm:py-20">
         <div className="mx-auto max-w-3xl">
-          <a
-            href="/projects"
-            className="text-sm font-medium text-zinc-500 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-zinc-900 hover:decoration-zinc-900"
-          >
-            ← Projects
-          </a>
-
           {coverImageUrl ? (
             <div className="mt-8 overflow-hidden rounded-[28px] bg-zinc-50">
               {/* eslint-disable-next-line @next/next/no-img-element */}
