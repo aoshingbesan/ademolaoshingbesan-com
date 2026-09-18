@@ -111,7 +111,7 @@ export default async function ProjectCaseStudyPage({
       {/* 1. TOP — cover, title, description, meta                      */}
       {/* ============================================================ */}
       <section className="px-6 py-16 sm:px-10 sm:py-20">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-5xl">
           {coverImageUrl ? (
             <div className="mt-8 overflow-hidden rounded-[28px] bg-zinc-50">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -173,7 +173,7 @@ export default async function ProjectCaseStudyPage({
           {whatIDid.length > 0 ? (
             <div className="mt-16">
               <h2 className="text-2xl font-medium text-zinc-900">What I Did</h2>
-              <ul className="mt-5 space-y-2.5">
+              <ul className="mt-5 max-w-2xl space-y-2.5">
                 {whatIDid.map((item, i) => (
                   <li key={i} className="flex gap-3 text-[15px] leading-6 text-zinc-500">
                     <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-zinc-300" />
@@ -192,7 +192,9 @@ export default async function ProjectCaseStudyPage({
       {/* ============================================================ */}
       <section className="px-6 py-16 sm:px-10 sm:py-20">
         {content.length > 0 ? (
-          <div className="mx-auto grid max-w-3xl grid-cols-1 gap-y-16 xl:max-w-none xl:grid-cols-[minmax(0,1fr)_48rem_minmax(0,1fr)] xl:gap-x-10">
+          // 14rem + 2rem gap + 48rem content = 64rem = max-w-5xl exactly —
+          // same frame as the nav and section 1/3, no leftover to balance.
+          <div className="mx-auto grid max-w-3xl grid-cols-1 gap-y-16 xl:max-w-5xl xl:grid-cols-[14rem_48rem] xl:gap-x-8">
             <div className="hidden xl:block">
               <CaseStudyToc items={tocItems} />
             </div>
@@ -322,11 +324,9 @@ export default async function ProjectCaseStudyPage({
                 return null;
               })}
             </div>
-
-            <div aria-hidden className="hidden xl:block" />
           </div>
         ) : !hasCaseStudy(project) ? (
-          <div className="mx-auto max-w-3xl">
+          <div className="mx-auto max-w-5xl">
             <p className="text-lg leading-8 text-zinc-500">Full case study coming soon.</p>
           </div>
         ) : null}
@@ -337,7 +337,7 @@ export default async function ProjectCaseStudyPage({
       {/* ============================================================ */}
       {previous || next ? (
         <section className="px-6 py-10 sm:px-10">
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-6">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-6">
             {previous ? (
               <a
                 href={`/projects/${previous.slug}`}
