@@ -202,7 +202,7 @@ export default async function ProjectCaseStudyPage({
                         </p>
                       ) : null}
                       {block.heading ? (
-                        <h2 className="mt-2 text-2xl font-medium text-zinc-900 sm:text-3xl">
+                        <h2 className="mt-2 text-xl font-normal text-zinc-900 sm:text-2xl">
                           {block.heading}
                         </h2>
                       ) : null}
