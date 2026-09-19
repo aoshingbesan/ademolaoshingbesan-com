@@ -28,7 +28,7 @@ export default async function AboutPage() {
 
       {/* Hero */}
       <section className="px-6 py-16 sm:px-10 sm:py-20">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-5xl">
           <p className="text-lg leading-8 text-zinc-900 sm:text-xl sm:leading-9">
             {about.heroBio}
           </p>
@@ -78,7 +78,7 @@ export default async function AboutPage() {
 
       {/* The story */}
       <section className="px-6 py-16 sm:px-10 sm:py-20">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-5xl">
           {storyParagraphs.map((item, i) => (
             <p
               key={i}
