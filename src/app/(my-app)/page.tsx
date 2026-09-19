@@ -62,7 +62,7 @@ export default async function HomePreview() {
       {/* ---------------------------------------------------------- */}
       <section className="bg-white px-6 py-16 sm:px-10 sm:py-24">
         <div className="mx-auto max-w-5xl">
-          <div className="max-w-3xl">
+          <div className="max-w-4xl">
           <div className="flex items-center gap-4">
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-zinc-200">
               <Image
