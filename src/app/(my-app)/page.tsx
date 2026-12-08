@@ -1,193 +1,22 @@
-import Image from "next/image";
-import { SiteNav } from "@/components/nav";
-import { SiteFooter } from "@/components/footer";
-import { site } from "@/lib/site-data";
-import { projectCoverImageUrl, getHome } from "@/lib/payload-queries";
+import { Suspense } from "react";
 
-// Local API reads bypass fetch caching, so Next can't infer a revalidation
-// window on its own — set one explicitly so new Studio content shows up
-// without a redeploy.
+import { ProjectGrid, ProjectGridView } from "@/components/site/project-grid";
+import { toCardData } from "@/lib/cards";
+import { getProjects } from "@/lib/payload-queries";
+
+// Local API reads bypass fetch caching, so set the revalidation window
+// explicitly: new Studio content shows up within a minute, no redeploy.
 export const revalidate = 60;
 
-type FeaturedProject = {
-  title: string;
-  category: string;
-  year: string;
-  description: string;
-  coverImageUrl?: string;
-  slug?: string;
-};
+export default async function HomePage() {
+  const projects = await getProjects();
+  const cards = projects.map(toCardData);
 
-// Fallback shown only if the Home global has never been saved in Studio.
-const placeholderFeaturedProjects: FeaturedProject[] = [
-  {
-    title: "Featured Project One — [TODO]",
-    category: "Product Design",
-    year: "2025",
-    description:
-      "Placeholder — swap in your strongest case study once real write-ups are " +
-      "migrated from the Framer portfolio.",
-  },
-];
-
-const quietLink =
-  "underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-zinc-900";
-
-export default async function HomePreview() {
-  const home = await getHome();
-  const selectedWorks = home.selectedWorks ?? [];
-  const featuredProjects = selectedWorks.length
-    ? selectedWorks.map((p) => ({
-        title: p.title,
-        category: p.category ?? "Uncategorized",
-        year: p.year ?? "",
-        description: p.description ?? "",
-        coverImageUrl: projectCoverImageUrl(p, 1200),
-        slug: p.slug ?? undefined,
-      }))
-    : placeholderFeaturedProjects;
-
-  const companies = home.companies ?? [];
-  const testimonials = home.testimonials ?? [];
-  // Scattered across a 3x2 grid — empty cells are deliberate (matches the
-  // reference), not a mistake.
-  const testimonialSlots = testimonials.flatMap((t) => [null, t]);
-
+  // The server HTML carries the full, unfiltered grid; the client applies
+  // ?lane= on top.
   return (
-    <div className="flex flex-1 flex-col bg-white">
-      <SiteNav />
-
-      {/* ---------------------------------------------------------- */}
-      {/* HERO — quiet, letter-style (abatisamuel.pro reference)      */}
-      {/* ---------------------------------------------------------- */}
-      <section className="bg-white px-6 py-16 sm:px-10 sm:py-24">
-        <div className="mx-auto max-w-5xl">
-          <div className="max-w-4xl">
-          <div className="flex items-center gap-4">
-            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-zinc-200">
-              <Image
-                src={site.photo}
-                alt={site.name}
-                fill
-                sizes="64px"
-                className="object-cover"
-              />
-            </div>
-            <div>
-              <p className="text-3xl font-medium leading-tight text-zinc-900">
-                {site.name}
-              </p>
-              <p className="mt-1 text-sm text-zinc-500">
-                also known as {site.popularKnownAs}
-              </p>
-            </div>
-          </div>
-
-          <p className="mt-12 text-2xl font-medium leading-9 text-zinc-900 sm:text-3xl">{home.tagline}</p>
-
-          <p className="mt-6 text-xl leading-8 text-zinc-500">{home.bioPara1}</p>
-
-          <p className="mt-6 max-w-2xl text-base leading-7 text-zinc-900">
-            <span className="font-semibold">Clients:</span>{" "}
-            {companies.map((company, i) => (
-              <span key={company.name} className="text-zinc-500">
-                <a
-                  href={company.url ?? "#"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={quietLink}
-                >
-                  {company.name}
-                </a>
-                {i < companies.length - 1 ? ", " : "."}
-              </span>
-            ))}
-          </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------------------------------------------------------- */}
-      {/* FEATURED PROJECT                                            */}
-      {/* ---------------------------------------------------------- */}
-      <section className="px-6 py-20 sm:px-10">
-        <div className="mx-auto max-w-5xl">
-          <p className="text-sm font-semibold text-indigo-600">Selected Works</p>
-
-          <div className="mt-6 grid grid-cols-1 gap-y-12">
-            {featuredProjects.map((project) => (
-              <div key={project.title}>
-                {project.coverImageUrl ? (
-                  <div className="aspect-video overflow-hidden rounded-[28px] bg-zinc-50">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={project.coverImageUrl}
-                      alt={project.title}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex aspect-video items-center justify-center rounded-[28px] border border-dashed border-zinc-300 bg-zinc-50 text-sm text-zinc-400">
-                    Cover — TBD
-                  </div>
-                )}
-
-                <div className="mt-5 flex flex-wrap items-baseline justify-between gap-4">
-                  <h3 className="text-xl font-medium text-zinc-900">
-                    {project.title.replace(" — [TODO]", "")}
-                  </h3>
-                  <span className="text-sm text-zinc-400">
-                    {project.category} · {project.year}
-                  </span>
-                </div>
-                <p className="mt-2 text-[15px] leading-6 text-zinc-500">
-                  {project.description}
-                </p>
-                <a
-                  href={project.slug ? `/projects/${project.slug}` : "/projects"}
-                  className={`mt-3 inline-block text-sm font-medium text-zinc-900 ${quietLink}`}
-                >
-                  Read Case Study →
-                </a>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ---------------------------------------------------------- */}
-      {/* TESTIMONIALS                                                */}
-      {/* ---------------------------------------------------------- */}
-      <section className="px-6 py-20 sm:px-10">
-        <div className="mx-auto max-w-5xl">
-          <p className="max-w-md text-2xl font-medium leading-9 text-zinc-900 sm:text-3xl sm:leading-10">
-            Trusted by people and teams across the globe.
-          </p>
-
-          <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-200 sm:grid-cols-3 sm:auto-rows-[22rem]">
-            {testimonialSlots.map((t, i) =>
-              t ? (
-                <div
-                  key={i}
-                  className="flex h-full flex-col justify-between overflow-hidden bg-white p-6 sm:p-8"
-                >
-                  <p className="line-clamp-6 text-[15px] leading-6 text-zinc-600">
-                    {t.quote}
-                  </p>
-                  <div>
-                    <p className="text-sm font-medium text-zinc-900">{t.name}</p>
-                    <p className="text-xs text-zinc-400">{t.role}</p>
-                  </div>
-                </div>
-              ) : (
-                <div key={i} className="hidden h-full bg-zinc-50/60 sm:block" />
-              ),
-            )}
-          </div>
-        </div>
-      </section>
-
-      <SiteFooter />
-    </div>
+    <Suspense fallback={<ProjectGridView projects={cards} lane="all" />}>
+      <ProjectGrid projects={cards} />
+    </Suspense>
   );
 }

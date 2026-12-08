@@ -1,200 +1,190 @@
-import { SiteNav } from "@/components/nav";
-import { SiteFooter } from "@/components/footer";
-import { getAbout, aboutPhotoUrls } from "@/lib/payload-queries";
-import { site } from "@/lib/site-data";
+import type { Metadata } from "next";
+
+import { ArrowUpRight } from "@/components/site/icons";
+import { LaneDot } from "@/components/site/identity";
+import { PhotoCarousel } from "@/components/site/photo-carousel";
+import { RevealScope } from "@/components/site/reveal";
+import { ScrollButtons } from "@/components/site/scroll-buttons";
+import { StoryText } from "@/components/site/story-text";
+import { Testimonials } from "@/components/site/testimonials";
 import { getGithubContributionsByYear } from "@/lib/github";
+import { aboutPhotoUrls, getAbout, getHome } from "@/lib/payload-queries";
+import { site } from "@/lib/site-data";
 
 export const revalidate = 60;
 
+export const metadata: Metadata = { title: "About" };
+
+function Kicker({ children }: { children: React.ReactNode }) {
+  return <p className="label mb-2 text-faint">{children}</p>;
+}
+
+function SectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <h2 id={id} className="mb-3 text-[20px] font-medium tracking-[-0.01em]">
+      {children}
+    </h2>
+  );
+}
+
+// Experience rows without a Lane set in Payload: guess the dot from the role.
+function guessRoleLane(role: string) {
+  if (/automation|\bai\b/i.test(role) && /design/i.test(role)) return "both";
+  if (/engineer|develop|frontend/i.test(role)) return "engineering";
+  return "design";
+}
+
 export default async function AboutPage() {
-  const [about, contributionsByYear] = await Promise.all([
+  const [about, home, contributionsByYear] = await Promise.all([
     getAbout(),
+    getHome(),
     getGithubContributionsByYear(site.githubUsername),
   ]);
   const totalContributions = contributionsByYear.reduce((sum, y) => sum + y.count, 0);
-
+  const photos = aboutPhotoUrls(about);
+  const story = about.storyParagraphs ?? [];
   const stats = about.stats ?? [];
-  const photoUrls = aboutPhotoUrls(about);
-  const photoPlaceholderCount = about.photoPlaceholderCount ?? 6;
-  const storyParagraphs = about.storyParagraphs ?? [];
   const experience = about.experience ?? [];
-  const howIWork = about.howIWork ?? [];
-  const skills = about.skills ?? [];
   const certifications = about.certifications ?? [];
+  const howIWork = about.howIWork ?? [];
+  const testimonials = home.testimonials ?? [];
 
   return (
-    <div className="flex flex-1 flex-col bg-white">
-      <SiteNav />
-
-      {/* Hero */}
-      <section className="px-6 py-16 sm:px-10 sm:py-20">
-        <div className="mx-auto max-w-5xl">
-          <p className="text-lg leading-8 text-zinc-900 sm:text-xl sm:leading-9">
-            {about.heroBio}
-          </p>
-          <p className="mt-6 text-lg text-zinc-500">
-            <span className="font-semibold text-zinc-900">Currently:</span>{" "}
-            {about.currently}
-          </p>
-
-          <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
-            {stats.map((stat) => (
-              <div key={stat.label}>
-                <p className="text-3xl font-medium text-zinc-900">{stat.value}</p>
-                <p className="mt-1 text-xs font-medium uppercase tracking-wide text-zinc-400">
-                  {stat.label}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Photo strip — infinite auto-scroll, bigger tiles, placeholders until real photos are supplied */}
-      <section className="overflow-hidden bg-white py-14">
-        <div className="[mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
-          <div className="flex w-max animate-[marquee_42s_linear_infinite] gap-2 motion-reduce:animate-none">
-            {photoUrls.length
-              ? [...photoUrls, ...photoUrls].map((url, i) => (
-                  <div
-                    key={i}
-                    className="aspect-[4/3] w-[520px] shrink-0 overflow-hidden rounded-2xl bg-zinc-50"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={url} alt="" className="h-full w-full object-cover" />
-                  </div>
-                ))
-              : Array.from({ length: photoPlaceholderCount * 2 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="flex aspect-[4/3] w-[520px] shrink-0 items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 text-sm text-zinc-400"
-                  >
-                    Photo — TBD
-                  </div>
-                ))}
-          </div>
-        </div>
-      </section>
-
-      {/* The story */}
-      <section className="px-6 py-16 sm:px-10 sm:py-20">
-        <div className="mx-auto max-w-5xl">
-          {storyParagraphs.map((item, i) => (
-            <p
-              key={i}
-              className={`text-lg leading-8 text-zinc-500 ${i > 0 ? "mt-5" : ""}`}
-            >
-              {item.paragraph}
-            </p>
-          ))}
-          <p className="mt-5 text-lg leading-8 text-zinc-500">{about.closingParagraph}</p>
-
-          {/* GitHub contribution graph */}
-          <h2 className="mt-16 text-2xl font-medium text-zinc-900">GitHub</h2>
-
-          <p className="mt-6 text-3xl font-medium text-zinc-900">
-            {totalContributions.toLocaleString()}{" "}
-            <span className="text-lg font-normal text-zinc-400">
-              total contributions across {contributionsByYear.length} years
-            </span>
-          </p>
-
-          <div className="mt-8 overflow-x-auto">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`https://ghchart.rshah.org/4f46e5/${site.githubUsername}`}
-              alt={`${site.githubUsername}'s GitHub contribution graph`}
-              className="h-auto w-full min-w-[640px]"
-            />
-          </div>
-          <div>
-            <a
-              href={`https://github.com/${site.githubUsername}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-block text-sm font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-zinc-900"
-            >
-              @{site.githubUsername} on GitHub →
-            </a>
-          </div>
-
-          {/* Experience */}
-          <h2 className="mt-16 text-2xl font-medium text-zinc-900">
-            Experience
+    <RevealScope className="space-y-10">
+      {/* Story + photos: a short, personal "why", not a CV. */}
+      <section className="anim-enter grid gap-8 min-[1181px]:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" aria-labelledby="story-heading">
+        <div>
+          <h2 id="story-heading" className="text-[16px] font-medium">
+            Why <span className="text-design">Design</span> and <span className="text-engineering">Engineering</span>?
           </h2>
-          <ul className="mt-6 divide-y divide-zinc-100">
+          <div className="mt-7 space-y-7 text-[16px] leading-[26px] text-ink/85">
+            {story.map((item, i) => (
+              <p key={i}>
+                <StoryText text={item.paragraph} />
+              </p>
+            ))}
+            {about.closingParagraph ? (
+              <p>
+                <StoryText text={about.closingParagraph} />
+              </p>
+            ) : null}
+          </div>
+        </div>
+        <div className="min-[1181px]:sticky min-[1181px]:top-8 min-[1181px]:self-start">
+          <PhotoCarousel photos={photos} name={site.name} />
+        </div>
+      </section>
+
+      {stats.length ? (
+        <section aria-label="In numbers" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {stats.map((s) => (
+            <div key={s.label} data-reveal="pop" className="rounded-2xl bg-ground p-4">
+              <p className="tabular text-[32px] font-medium leading-none tracking-[-0.02em]">{s.value}</p>
+              <p className="mt-2 text-muted">{s.label}</p>
+            </div>
+          ))}
+        </section>
+      ) : null}
+
+      {/* Experience: company · role · years */}
+      {experience.length ? (
+        <section data-reveal="soft" aria-labelledby="exp-heading">
+          <Kicker>Work</Kicker>
+          <SectionTitle id="exp-heading">Experience</SectionTitle>
+          <ul className="divide-y divide-line border-y border-line">
             {experience.map((job) => (
               <li
                 key={`${job.role}-${job.company}`}
-                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-4 first:pt-0"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 gap-y-1 py-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_128px]"
               >
-                <div>
-                  <p className="text-base font-semibold text-zinc-900">{job.role}</p>
-                  <p className="text-sm text-zinc-500">{job.company}</p>
-                </div>
-                <span className="shrink-0 text-sm text-zinc-400">{job.period}</span>
-              </li>
-            ))}
-          </ul>
-
-          {/* How I work — numbered panel */}
-          <h2 className="mt-16 text-2xl font-medium text-zinc-900">How I Work</h2>
-          <div className="mt-6 overflow-hidden rounded-3xl border border-zinc-200">
-            {howIWork.map((item, i) => (
-              <div
-                key={item.title}
-                className="flex flex-col gap-2 border-b border-zinc-200 p-6 last:border-b-0 sm:flex-row sm:gap-8 sm:p-8"
-              >
-                <span className="shrink-0 font-mono text-sm text-zinc-300">
-                  {String(i + 1).padStart(2, "0")}
+                <span className="font-medium">{job.company}</span>
+                <span className="col-span-2 row-start-2 inline-flex items-baseline gap-2 text-muted sm:col-span-1 sm:row-start-auto">
+                  <span className="inline-flex w-2.5 shrink-0 translate-y-[-2px]">
+                    <LaneDot lane={job.lane ?? guessRoleLane(job.role)} />
+                  </span>
+                  {job.role}
                 </span>
-                <div>
-                  <p className="text-base font-semibold text-zinc-900">
-                    {item.title}
-                  </p>
-                  <p className="mt-1.5 text-sm leading-6 text-zinc-500">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Skills — tags */}
-          <h2 className="mt-16 text-2xl font-medium text-zinc-900">Skills</h2>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {skills.map((item) => (
-              <span
-                key={item.skill}
-                className="rounded-full border border-zinc-200 px-3.5 py-1.5 text-sm text-zinc-600"
-              >
-                {item.skill}
-              </span>
-            ))}
-          </div>
-
-          {/* Bootcamps and Certifications — list, same pattern as Experience */}
-          <h2 className="mt-16 text-2xl font-medium text-zinc-900">
-            Bootcamps and Certifications
-          </h2>
-          <ul className="mt-6 divide-y divide-zinc-100">
-            {certifications.map((cert) => (
-              <li
-                key={cert.title}
-                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-4 first:pt-0"
-              >
-                <div>
-                  <p className="text-base font-semibold text-zinc-900">{cert.title}</p>
-                  <p className="text-sm text-zinc-500">{cert.issuer}</p>
-                </div>
-                <span className="shrink-0 text-sm text-zinc-400">{cert.date}</span>
+                <span className="tabular col-start-2 row-start-1 whitespace-nowrap text-right text-faint sm:col-start-auto sm:row-start-auto">{job.period}</span>
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
+
+      {/* GitHub: between Experience and certifications */}
+      <section data-reveal="soft" aria-labelledby="gh-heading" className="rounded-2xl bg-ground p-5" data-lane="engineering">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <Kicker>Engineering, in public</Kicker>
+            <h2 id="gh-heading" className="text-[20px] font-medium tracking-[-0.01em]">
+              <span className="tabular text-mode">{totalContributions.toLocaleString()}</span> GitHub contributions
+              <span className="text-muted"> across {contributionsByYear.length} years</span>
+            </h2>
+          </div>
+          <a href={`https://github.com/${site.githubUsername}`} target="_blank" rel="noopener noreferrer" className="mono-link inline-flex items-center gap-1">
+            @{site.githubUsername} <ArrowUpRight className="h-3 w-3" />
+          </a>
+        </div>
+        <div className="mt-4 overflow-x-auto">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`https://ghchart.rshah.org/0a7f57/${site.githubUsername}`}
+            alt={`${site.githubUsername}'s GitHub contribution graph`}
+            className="h-auto w-full min-w-[640px]"
+            loading="lazy"
+          />
         </div>
       </section>
 
-      <SiteFooter />
-    </div>
+      {/* Bootcamps & certifications: plain rows, matching Experience */}
+      {certifications.length ? (
+        <section data-reveal="soft" aria-labelledby="cert-heading">
+          <Kicker>Always learning</Kicker>
+          <SectionTitle id="cert-heading">Bootcamps &amp; certifications</SectionTitle>
+          <ul className="divide-y divide-line border-y border-line">
+            {certifications.map((cert) => (
+              <li
+                key={cert.title}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 gap-y-1 py-3.5 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_128px]"
+              >
+                <span className="font-medium">{cert.title}</span>
+                <span className="col-span-2 row-start-2 text-muted sm:col-span-1 sm:row-start-auto">{cert.issuer}</span>
+                <span className="tabular col-start-2 row-start-1 whitespace-nowrap text-right text-faint sm:col-start-auto sm:row-start-auto">
+                  {cert.date?.match(/\d{4}/)?.[0] ?? cert.date}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {/* How I work */}
+      {howIWork.length ? (
+        <section aria-labelledby="how-heading">
+          <Kicker>Principles</Kicker>
+          <SectionTitle id="how-heading">How I work</SectionTitle>
+          <div className="grid gap-3 sm:grid-cols-2 min-[1181px]:grid-cols-3">
+            {howIWork.map((item, i) => (
+              <div key={item.title} data-reveal="pop" className="rounded-2xl bg-ground p-5">
+                <span className="label tabular text-faint">{String(i + 1).padStart(2, "0")}</span>
+                <p className="mt-6 text-[17px] font-medium leading-snug">{item.title}</p>
+                {item.description ? <p className="mt-2 leading-5 text-muted">{item.description}</p> : null}
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* Testimonials: one featured quote at a time */}
+      {testimonials.length ? (
+        <section data-reveal="soft" aria-labelledby="kind-heading">
+          <Kicker>Kind words</Kicker>
+          <SectionTitle id="kind-heading">What people say</SectionTitle>
+          <Testimonials items={testimonials} />
+        </section>
+      ) : null}
+
+      <ScrollButtons />
+    </RevealScope>
   );
 }

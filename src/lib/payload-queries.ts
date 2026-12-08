@@ -2,6 +2,7 @@ import { getPayload } from "payload";
 
 import config from "@payload-config";
 import type { Project } from "@/payload-types";
+import { resolveLane, type Lane } from "@/lib/lanes";
 
 // Local API — runs directly against Postgres inside this Next.js process,
 // no HTTP round-trip. Only usable from server components/route handlers.
@@ -9,7 +10,17 @@ async function getClient() {
   return getPayload({ config });
 }
 
-type MediaDoc = { url?: string | null } | number | null | undefined;
+type MediaDoc =
+  | {
+      url?: string | null;
+      alt?: string | null;
+      mimeType?: string | null;
+      width?: number | null;
+      height?: number | null;
+    }
+  | number
+  | null
+  | undefined;
 
 function mediaUrl(media: MediaDoc): string | undefined {
   if (media && typeof media === "object" && media.url) return media.url;
@@ -22,9 +33,30 @@ export type PayloadProject = {
   slug?: string | null;
   year?: string | null;
   category?: string | null;
+  // Redesign fields (Dec 2026) — see REFERENCE_ANALYSIS.md §10.
+  lane?: Lane | null;
+  role?: string | null;
+  brandColor?: string | null;
+  coverVideo?: MediaDoc;
+  coverAspect?: string | null;
+  wip?: boolean | null;
+  tldr?: string | null;
+  stats?: { value: string; label: string }[] | null;
+  // Selected Works card fields (Home page).
+  client?: string | null;
+  stage?: string | null;
+  statValue?: string | null;
+  statLabel?: string | null;
+  // Up to 3 tag pills on the Selected Works card — separate from `tools`,
+  // which is used on the case study page's meta row instead.
+  tags?: { tag: string }[] | null;
   description?: string | null;
   coverImage?: MediaDoc;
   liveUrl?: string | null;
+  // Manual override for the project card's CTA (Home + Work archive) — both
+  // must be set together, or neither applies. See projectCardCta() below.
+  ctaLabel?: string | null;
+  ctaUrl?: string | null;
   projectType?: string | null;
   timeline?: string | null;
   team?: { line: string }[] | null;
@@ -53,6 +85,60 @@ export async function getProjectBySlug(slug: string): Promise<PayloadProject | n
     limit: 1,
   });
   return (docs[0] as PayloadProject) ?? null;
+}
+
+export function projectLane(project: Pick<PayloadProject, "lane" | "category" | "title">): Lane {
+  return resolveLane(project.lane, project.category, project.title);
+}
+
+export function projectCoverVideoUrl(project: PayloadProject): string | undefined {
+  const media = project.coverVideo;
+  if (media && typeof media === "object" && media.url && media.mimeType?.startsWith("video/")) {
+    return media.url;
+  }
+  return undefined;
+}
+
+export function projectStats(project: PayloadProject): { value: string; label: string }[] {
+  if (project.stats?.length) return project.stats.slice(0, 3);
+  if (project.statValue && project.statLabel) {
+    return [{ value: project.statValue, label: project.statLabel }];
+  }
+  return [];
+}
+
+export function projectHref(project: PayloadProject): string | null {
+  if (project.wip) return null;
+  if (project.slug && hasCaseStudy(project)) return `/projects/${project.slug}`;
+  const cta = projectCardCta(project);
+  return cta?.href ?? (project.slug ? `/projects/${project.slug}` : null);
+}
+
+// The lightweight list the persistent nav needs for counts and "Next project".
+export type ProjectSummary = {
+  slug: string;
+  title: string;
+  lane: Lane;
+  brandColor?: string | null;
+};
+
+export async function getProjectSummaries(): Promise<ProjectSummary[]> {
+  const payload = await getClient();
+  const { docs } = await payload.find({
+    collection: "projects",
+    sort: "order",
+    depth: 0,
+    limit: 100,
+    select: { title: true, slug: true, lane: true, category: true, brandColor: true },
+  });
+  return docs
+    .filter((d) => d.slug)
+    .map((d) => ({
+      slug: d.slug as string,
+      title: d.title,
+      lane: resolveLane(d.lane, d.category, d.title),
+      brandColor: d.brandColor,
+    }));
 }
 
 export type AdjacentProject = { title: string; slug: string };
@@ -100,6 +186,34 @@ export function projectCoverImageUrl(
   return mediaUrl(project.coverImage);
 }
 
+function normalizeUrl(url: string): string {
+  return /^https?:\/\//i.test(url) ? url : `https://${url}`;
+}
+
+export type ProjectCardCta = { label: string; href: string; external: boolean };
+
+// Same card (and same CTA logic) is used on Home's Selected Work and the
+// Work archive — not every project has a written case study, some are just
+// a live site, so this picks a sensible default and lets a project override
+// both the label and the link directly in Studio when neither default fits
+// (e.g. "View on Dribbble", a client's own site, etc.).
+export function projectCardCta(project: PayloadProject): ProjectCardCta | null {
+  if (project.ctaLabel && project.ctaUrl) {
+    return {
+      label: project.ctaLabel,
+      href: normalizeUrl(project.ctaUrl),
+      external: !project.ctaUrl.startsWith("/"),
+    };
+  }
+  if (hasCaseStudy(project) && project.slug) {
+    return { label: "Read case study", href: `/projects/${project.slug}`, external: false };
+  }
+  if (project.liveUrl) {
+    return { label: "View live site", href: normalizeUrl(project.liveUrl), external: true };
+  }
+  return null;
+}
+
 export type PayloadExperiment = {
   id: string | number;
   title: string;
@@ -138,21 +252,49 @@ export function visualImageUrl(visual: PayloadVisual): string | undefined {
   return mediaUrl(visual.image);
 }
 
+export function mediaAspect(media: MediaDoc, fallback = 4 / 3): number {
+  if (media && typeof media === "object" && media.width && media.height) {
+    return media.width / media.height;
+  }
+  return fallback;
+}
+
 export type PayloadHome = {
-  tagline?: string | null;
+  // Minimal hero (current design): name-row role, status badge, bold intro
+  // line. See src/app/(my-app)/page.tsx.
+  role?: string | null;
+  availability?: string | null;
+  introBold?: string | null;
   bioPara1?: string | null;
-  companies?: { name: string; url?: string | null }[] | null;
+  // Small clickable icon row inline with the hero's opening line — things
+  // shipped, each linking out. `icon` resolves via depth:2 on getHome().
+  shippedWork?: { label: string; url?: string | null; icon?: MediaDoc }[] | null;
   // Curated picks (max 4, enforced in the Home global's own validation) that
   // reference real Project docs — same case study, same /projects/<slug>
   // page. depth: 2 on getHome() below is what resolves these to full
   // project objects (with coverImage populated) instead of bare ids.
   selectedWorks?: PayloadProject[] | null;
+  // Small list near the bottom of Home — things built outside client/case-
+  // study work. Each row links out.
+  alsoBuilding?: { title: string; description: string; url?: string | null }[] | null;
+  // Not currently rendered anywhere (Testimonials section was removed from
+  // Home) — kept so the quotes aren't lost if it comes back.
   testimonials?: { quote: string; name: string; role?: string | null }[] | null;
 };
 
 export async function getHome(): Promise<PayloadHome> {
   const payload = await getClient();
   return (await payload.findGlobal({ slug: "home", depth: 2 })) as PayloadHome;
+}
+
+export type ShippedWorkIcon = { label: string; url?: string | null; iconUrl?: string };
+
+export function homeShippedWork(home: PayloadHome): ShippedWorkIcon[] {
+  return (home.shippedWork ?? []).map((item) => ({
+    label: item.label,
+    url: item.url,
+    iconUrl: mediaUrl(item.icon),
+  }));
 }
 
 export type PayloadAbout = {
@@ -163,9 +305,19 @@ export type PayloadAbout = {
   photoPlaceholderCount?: number | null;
   storyParagraphs?: { paragraph: string }[] | null;
   closingParagraph?: string | null;
-  experience?: { role: string; company: string; period?: string | null }[] | null;
+  experience?:
+    | {
+        role: string;
+        company: string;
+        period?: string | null;
+        lane?: "design" | "engineering" | "both" | null;
+      }[]
+    | null;
+  education?:
+    | { degree: string; institution: string; period?: string | null; grade?: string | null }[]
+    | null;
   howIWork?: { title: string; description?: string | null }[] | null;
-  skills?: { skill: string }[] | null;
+  skills?: { skill: string; lane?: "design" | "engineering" | "both" | null }[] | null;
   certifications?: { title: string; issuer?: string | null; date?: string | null }[] | null;
 };
 

@@ -1,373 +1,388 @@
-import type { ReactNode } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 
-import { CaseStudyNav } from "@/components/case-study-nav";
-import { SiteFooter } from "@/components/footer";
-import { CaseStudyToc } from "@/components/case-study-toc";
+import { CaseViews, parseCaseView } from "@/components/site/case-views";
+import { ArrowRight, ArrowUpRight, laneIcon } from "@/components/site/icons";
+import { RevealScope } from "@/components/site/reveal";
+import { ScrollButtons } from "@/components/site/scroll-buttons";
+import { ShowGallery } from "@/components/site/show-gallery";
+import { caseChapters, caseShow, splitHighlight, type Chapter } from "@/lib/case-study";
+import { LANE_LABEL, laneHref, otherLane } from "@/lib/lanes";
 import {
   getProjectBySlug,
-  getAdjacentProjects,
-  projectCoverImageUrl,
+  getProjects,
   mediaImageUrl,
-  hasCaseStudy,
+  projectCoverImageUrl,
+  projectCoverVideoUrl,
+  projectLane,
+  projectStats,
+  type PayloadProject,
 } from "@/lib/payload-queries";
 
 export const revalidate = 60;
 
-function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await getProjectBySlug(slug);
+  if (!project) return {};
+  const image = projectCoverImageUrl(project);
+  return {
+    title: project.title,
+    description: project.tldr?.replace(/\*/g, "") || project.description || undefined,
+    openGraph: image ? { images: [image] } : undefined,
+  };
 }
 
-function ArrowUpRight({ className = "h-3.5 w-3.5" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden
-    >
-      <path d="M7 17 17 7" />
-      <path d="M8 7h9v9" />
-    </svg>
+function clean(title: string) {
+  return title.replace(" — [TODO]", "");
+}
+
+// Page structure: hero → summary (TL;DR, stats, links) → Tell | Show → ending.
+// The page title itself is the h1 in the left column (see @aside).
+export default async function CaseStudyPage({ params, searchParams }: PageProps<"/projects/[slug]">) {
+  const { slug } = await params;
+  const view = parseCaseView((await searchParams).view);
+  const [project, all] = await Promise.all([getProjectBySlug(slug), getProjects()]);
+  if (!project) notFound();
+
+  const lane = projectLane(project);
+  const chapters = caseChapters(project);
+  const designs = caseShow(project);
+  const stats = projectStats(project);
+  const whatIDid = project.whatIDid ?? [];
+  const tldr = project.tldr || project.description;
+
+  // "Up next" stays in this lane; cross-link offers the other side.
+  const sameLane = all.filter((p) => p.slug && projectLane(p) === lane);
+  const i = sameLane.findIndex((p) => p.id === project.id);
+  const next = sameLane.length > 1 ? sameLane[(i + 1) % sameLane.length] : all.find((p) => p.slug && p.id !== project.id);
+  const other = otherLane(lane);
+
+  const facts = [
+    { label: "Role", value: project.role || project.team?.map((t) => t.line).join(", ") },
+    { label: "Timeline", value: project.timeline },
+    { label: "Tools", value: project.tools?.map((t) => t.line).join(", ") },
+  ].filter((f): f is { label: string; value: string } => Boolean(f.value));
+
+  // ---- Tell: the story -------------------------------------------------
+  const tell = (
+    <div className="space-y-6">
+      {whatIDid.length ? <WhatIDid items={whatIDid.map((w) => w.line)} /> : null}
+      {chapters.length ? (
+        chapters.map((chapter) => <ChapterCard key={chapter.id} chapter={chapter} />)
+      ) : (
+        <p data-reveal="soft" className="rounded-2xl bg-ground px-5 py-10 text-center text-muted">
+          The full write-up is on its way.
+        </p>
+      )}
+    </div>
   );
-}
 
-function Arrow({ direction, className = "h-4 w-4" }: { direction: "left" | "right"; className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden
-    >
-      {direction === "left" ? <path d="M19 12H5M12 19l-7-7 7-7" /> : <path d="M5 12h14M12 5l7 7-7 7" />}
-    </svg>
-  );
-}
+    <div data-lane={lane} className="@container">
+      <RevealScope className="space-y-8">
+        {/* ---------------------------------------------------------- */}
+        {/* Summary: hero, TL;DR, stats, links                           */}
+        {/* ---------------------------------------------------------- */}
+        <section aria-label="Summary" className="anim-enter">
+          <Hero project={project} />
 
-function MetaRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-baseline gap-x-8 gap-y-1 py-5">
-      <p className="w-40 shrink-0 text-base text-zinc-400">{label}</p>
-      <div className="text-lg text-zinc-900">{children}</div>
+          {/* Facts inline on small screens (the side card is hidden there). */}
+          {facts.length ? (
+            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 min-[961px]:hidden">
+              {facts.map((f) => (
+                <div key={f.label}>
+                  <dt className="label text-faint">{f.label}</dt>
+                  <dd className="mt-0.5">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+          {/* Live site on small screens (it's in the side card on desktop). */}
+          {project.liveUrl ? (
+            <a
+              href={/^https?:\/\//.test(project.liveUrl) ? project.liveUrl : `https://${project.liveUrl}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-mode px-4 font-medium text-on-mode min-[961px]:hidden"
+            >
+              View live site <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          ) : null}
+
+          {tldr ? (
+            <div className="mt-8">
+              <p className="label mb-2 text-mode">TL;DR</p>
+              <p className="max-w-[34ch] text-[22px] font-medium leading-[1.3] tracking-[-0.02em] text-balance @min-[34rem]:text-[26px] @min-[34rem]:leading-[1.25]">
+                {splitHighlight(tldr).map((part, pi) =>
+                  part.highlight ? (
+                    <span key={pi} className="text-mode">
+                      {part.text}
+                    </span>
+                  ) : (
+                    part.text
+                  ),
+                )}
+              </p>
+            </div>
+          ) : null}
+
+          {stats.length ? <Stats stats={stats} /> : null}
+        </section>
+
+        {/* ---------------------------------------------------------- */}
+        {/* Tell | Show (the switch only appears when there are designs) */}
+        {/* ---------------------------------------------------------- */}
+        {designs.length ? (
+          <div>
+            <CaseViews
+              view={view}
+              basePath={`/projects/${slug}`}
+              tell={tell}
+              show={<ShowGallery items={designs} />}
+              tellCount={chapters.length}
+              showCount={designs.length}
+            />
+          </div>
+        ) : (
+          tell
+        )}
+
+        {/* ---------------------------------------------------------- */}
+        {/* Ending: up next + cross-links                                */}
+        {/* ---------------------------------------------------------- */}
+        <nav aria-label="More work" data-reveal="soft" className="grid gap-3 @min-[40rem]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          {next?.slug ? (
+            <Link href={`/projects/${next.slug}`} className="group relative overflow-hidden rounded-2xl bg-ground p-4" data-lane={projectLane(next)}>
+              <p className="label text-faint">Up next</p>
+              <div className="mt-3 flex items-center gap-4">
+                <div
+                  className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-xl"
+                  style={{ background: next.brandColor || "var(--surface)" }}
+                >
+                  {projectCoverImageUrl(next) ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={projectCoverImageUrl(next)} alt="" className="h-full w-full object-cover transition-transform duration-500 ease-glide group-hover-fine:scale-[1.04]" />
+                  ) : (
+                    // No cover yet: the title on a gridded tile, like the Home placeholders.
+                    <div className="relative flex h-full w-full items-end p-2.5">
+                      <div
+                        className="absolute inset-0 opacity-[0.18]"
+                        style={{
+                          backgroundImage:
+                            "linear-gradient(color-mix(in srgb, var(--ink) 50%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ink) 50%, transparent) 1px, transparent 1px)",
+                          backgroundSize: "14px 14px",
+                        }}
+                        aria-hidden
+                      />
+                      <span className="relative line-clamp-2 text-[12px] font-semibold leading-tight text-ink/80">{clean(next.title)}</span>
+                    </div>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[17px] font-medium leading-tight">{clean(next.title)}</p>
+                  <p className="mt-1 inline-flex items-center gap-1.5 text-muted">
+                    <span className="text-mode">{laneIcon(projectLane(next), "h-3.5 w-3.5")}</span>
+                    {LANE_LABEL[projectLane(next)]}
+                  </p>
+                </div>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-on-ink transition-transform duration-300 ease-spring group-hover-fine:translate-x-1">
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </div>
+            </Link>
+          ) : null}
+          <div className="grid gap-3">
+            <Link href={laneHref(lane)} className="group flex items-center justify-between rounded-2xl bg-ground px-4 py-3.5">
+              <span>
+                More <span className="text-mode">{LANE_LABEL[lane]}</span> work
+              </span>
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover-fine:-translate-y-0.5 group-hover-fine:translate-x-0.5" />
+            </Link>
+            <Link href={laneHref(other)} data-lane={other} className="group flex items-center justify-between rounded-2xl bg-ground px-4 py-3.5">
+              <span>
+                See the <span className="text-mode">{LANE_LABEL[other]}</span> side
+              </span>
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover-fine:-translate-y-0.5 group-hover-fine:translate-x-0.5" />
+            </Link>
+          </div>
+        </nav>
+      </RevealScope>
+      <ScrollButtons />
     </div>
   );
 }
 
-export default async function ProjectCaseStudyPage({
-  params,
-}: PageProps<"/projects/[slug]">) {
-  const { slug } = await params;
-  const project = await getProjectBySlug(slug);
-
-  if (!project) notFound();
-
-  const { previous, next } = await getAdjacentProjects(project.id);
-
-  const coverImageUrl = projectCoverImageUrl(project);
-  const team = project.team ?? [];
-  const tools = project.tools ?? [];
-  const whatIDid = project.whatIDid ?? [];
-  const content = project.content ?? [];
-  const hasMeta =
-    project.projectType || project.timeline || team.length > 0 || tools.length > 0;
-
-  // Anchor ids for each Text Section's eyebrow, deduped in case two blocks
-  // share a label — feeds both the section id and the scroll-spy TOC below.
-  const seenSlugs = new Map<string, number>();
-  const sectionIds = content.map((block) => {
-    if (block.blockType !== "textSection" || !block.eyebrow) return undefined;
-    const base = slugify(block.eyebrow);
-    const count = seenSlugs.get(base) ?? 0;
-    seenSlugs.set(base, count + 1);
-    return count === 0 ? base : `${base}-${count}`;
-  });
-  const tocItems: { id: string; label: string }[] = [];
-  content.forEach((block, i) => {
-    const id = sectionIds[i];
-    if (block.blockType === "textSection" && block.eyebrow && id) {
-      tocItems.push({ id, label: block.eyebrow });
-    }
-  });
-
+// Big cover on the brand mat, with the year and project type as chips.
+function Hero({ project }: { project: PayloadProject }) {
+  const image = projectCoverImageUrl(project);
+  const video = projectCoverVideoUrl(project);
+  const chips = [project.year, project.projectType?.trim()].filter(Boolean) as string[];
   return (
-    <div className="flex flex-1 flex-col bg-white">
-      <CaseStudyNav />
-
-      {/* ============================================================ */}
-      {/* 1. TOP — cover, title, description, meta                      */}
-      {/* ============================================================ */}
-      <section className="px-6 py-16 sm:px-10 sm:py-20">
-        <div className="mx-auto max-w-5xl">
-          {coverImageUrl ? (
-            <div className="mt-8 overflow-hidden rounded-[28px] bg-zinc-50">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={coverImageUrl}
-                alt={project.title}
-                className="w-full object-cover"
-              />
+    <div
+      className="relative overflow-hidden rounded-2xl"
+      style={{ background: project.brandColor || "var(--ground)", aspectRatio: "16 / 10", containerType: "inline-size" }}
+    >
+      <ViewTransition name={`project-media-${project.slug}`} share="morph" default="none">
+        <div className="absolute inset-0 animate-[hero-settle_0.9s_cubic-bezier(.22,1,.36,1)_both]">
+          {video ? (
+            <video className="h-full w-full object-cover" src={video} poster={image} autoPlay muted loop playsInline aria-hidden />
+          ) : image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={image} alt={`${clean(project.title)}: cover`} className="h-full w-full object-cover" fetchPriority="high" />
+          ) : (
+            <div className="flex h-full items-end p-6">
+              <span className="text-[clamp(26px,5.5cqw,52px)] font-semibold leading-none tracking-[-0.03em] text-ink/80">{clean(project.title)}</span>
             </div>
-          ) : null}
+          )}
+        </div>
+      </ViewTransition>
+      {chips.length ? (
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {chips.map((c) => (
+            <span key={c} className="label tabular rounded-full bg-surface/90 px-2.5 py-1 text-ink shadow-sm backdrop-blur">
+              {c}
+            </span>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
-          <h1 className="mt-8 text-4xl font-medium text-zinc-900 sm:text-5xl">
-            {project.title}
-          </h1>
+// 1 stat: a wide highlight strip. 2 or 3: an even row that fills the width.
+function Stats({ stats }: { stats: { value: string; label: string }[] }) {
+  if (stats.length === 1) {
+    const s = stats[0];
+    return (
+      <div className="anim-pop mt-6 flex flex-col gap-1 rounded-2xl bg-ground p-5 @min-[34rem]:flex-row @min-[34rem]:items-center @min-[34rem]:gap-6 [--d:150ms]">
+        <p className="tabular shrink-0 text-[40px] font-medium leading-none tracking-[-0.02em] text-mode">{s.value}</p>
+        <p className="text-[15px] leading-6 text-muted">{s.label}</p>
+      </div>
+    );
+  }
+  return (
+    <div className={`mt-6 grid gap-3 ${stats.length === 2 ? "@min-[34rem]:grid-cols-2" : "@min-[34rem]:grid-cols-3"}`}>
+      {stats.map((s, si) => (
+        <div key={si} className="anim-pop rounded-2xl bg-ground p-4" style={{ "--d": `${150 + si * 90}ms` } as React.CSSProperties}>
+          <p className="tabular text-[32px] font-medium leading-none tracking-[-0.02em] text-mode">{s.value}</p>
+          <p className="mt-2 leading-5 text-muted">{s.label}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
 
-          {project.description ? (
-            <p className="mt-4 text-lg leading-8 text-zinc-500">
-              {project.description}
-            </p>
-          ) : null}
+// "My part": a compact checklist, not another chapter.
+function WhatIDid({ items }: { items: string[] }) {
+  return (
+    <section data-reveal="soft" aria-labelledby="did-heading" className="px-1">
+      <h2 id="did-heading" className="label mb-3 text-faint">
+        My part
+      </h2>
+      <ul className="grid gap-x-8 gap-y-3 @min-[40rem]:grid-cols-2">
+        {items.map((line, wi) => (
+          <li key={wi} className="flex gap-3 text-[15px] leading-6 text-ink/85">
+            <span className="mt-[3px] grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-mode text-on-mode" aria-hidden>
+              <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m5 12 5 5 9-10" />
+              </svg>
+            </span>
+            {line}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
-          {project.liveUrl ? (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex items-center gap-2 text-lg font-medium text-zinc-900 hover:opacity-70"
-            >
-              View Live Site
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
-          ) : null}
-
-          {hasMeta ? (
-            <div className="mt-10 divide-y divide-zinc-100 border-y border-zinc-100">
-              {project.projectType ? (
-                <MetaRow label="Project Type">{project.projectType}</MetaRow>
-              ) : null}
-              {project.timeline ? (
-                <MetaRow label="Timeline">{project.timeline}</MetaRow>
-              ) : null}
-              {team.length > 0 ? (
-                <MetaRow label="Team">{team.map((t) => t.line).join(" · ")}</MetaRow>
-              ) : null}
-              {tools.length > 0 ? (
-                <MetaRow label="Tools">{tools.map((t) => t.line).join(" · ")}</MetaRow>
-              ) : null}
-            </div>
-          ) : null}
-
-          {whatIDid.length > 0 ? (
-            <div className="mt-16">
-              <h2 className="text-2xl font-medium text-zinc-900">What I Did</h2>
-              <ul className="mt-5 space-y-2.5">
-                {whatIDid.map((item, i) => (
-                  <li key={i} className="flex gap-3 text-[15px] leading-6 text-zinc-500">
-                    <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-zinc-300" />
-                    {item.line}
-                  </li>
-                ))}
-              </ul>
+// One chapter card. On wide screens the title column sticks while the text
+// scrolls past, so long chapters don't leave an empty strip under the title.
+function ChapterCard({ chapter }: { chapter: Chapter }) {
+  const hasText = chapter.kicker || chapter.title || chapter.body;
+  return (
+    <section id={chapter.id} className="scroll-mt-8 rounded-2xl bg-ground p-5 @min-[40rem]:p-7" data-reveal="soft" aria-labelledby={chapter.title ? `${chapter.id}-title` : undefined}>
+      {hasText ? (
+        <div className="grid gap-4 @min-[44rem]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] @min-[44rem]:gap-8">
+          <div className="@min-[44rem]:sticky @min-[44rem]:top-12 @min-[44rem]:self-start">
+            {chapter.kicker ? <p className="label mb-2 text-mode">{chapter.kicker}</p> : null}
+            {chapter.title ? (
+              <h2 id={`${chapter.id}-title`} className="text-[26px] font-medium leading-tight tracking-[-0.02em] text-balance @max-[30rem]:text-[22px]">
+                {chapter.title}
+              </h2>
+            ) : null}
+          </div>
+          {chapter.body ? (
+            <div className="prose max-w-none text-[15px] leading-[26px] text-ink/80 prose-headings:mt-7 prose-headings:mb-2 prose-headings:text-[17px] prose-headings:font-semibold prose-headings:text-ink prose-strong:text-ink prose-a:text-mode prose-li:marker:text-mode prose-p:my-3 first:prose-p:mt-0">
+              <RichText data={chapter.body} />
             </div>
           ) : null}
         </div>
-      </section>
-
-      {/* ============================================================ */}
-      {/* 2. CASE STUDY CONTENT — the blocks, with the sticky TOC        */}
-      {/*    scoped to just this section (see the grid below)           */}
-      {/* ============================================================ */}
-      <section className="px-6 py-16 sm:px-10 sm:py-20">
-        {content.length > 0 ? (
-          // 14rem + 2rem gap + 48rem content = 64rem = max-w-5xl exactly —
-          // same frame as the nav and section 1/3, no leftover to balance.
-          <div className="mx-auto grid max-w-3xl grid-cols-1 gap-y-16 xl:max-w-5xl xl:grid-cols-[14rem_48rem] xl:gap-x-8">
-            <div className="hidden xl:block">
-              <CaseStudyToc items={tocItems} />
-            </div>
-
-            <div className="space-y-16">
-              {content.map((block, i) => {
-                if (block.blockType === "textSection") {
-                  return (
-                    <div key={i} id={sectionIds[i]} className="scroll-mt-24">
-                      {block.eyebrow ? (
-                        <p className="text-xs font-medium uppercase tracking-wide text-indigo-600">
-                          {block.eyebrow}
-                        </p>
-                      ) : null}
-                      {block.heading ? (
-                        <h2 className="mt-2 text-xl font-normal text-zinc-900 sm:text-2xl">
-                          {block.heading}
-                        </h2>
-                      ) : null}
-                      {block.body ? (
-                        <div className="prose prose-zinc mt-4 max-w-none prose-headings:font-medium prose-headings:text-zinc-900 prose-p:leading-8 prose-p:text-zinc-500 prose-li:text-zinc-500">
-                          <RichText data={block.body} />
-                        </div>
-                      ) : null}
-                    </div>
-                  );
-                }
-
-                if (block.blockType === "statRow") {
-                  const stats = block.stats ?? [];
-                  // Tailwind needs literal class names, not interpolated
-                  // ones — map the count to a fixed set of grid classes.
-                  const gridCols =
-                    stats.length >= 4
-                      ? "sm:grid-cols-4"
-                      : stats.length === 3
-                        ? "sm:grid-cols-3"
-                        : stats.length === 2
-                          ? "sm:grid-cols-2"
-                          : "sm:grid-cols-1";
-                  return (
-                    <div key={i}>
-                      {block.eyebrow ? (
-                        <p className="text-xs font-medium uppercase tracking-wide text-zinc-400">
-                          {block.eyebrow}
-                        </p>
-                      ) : null}
-                      <div
-                        className={`grid grid-cols-1 gap-4 ${gridCols} ${block.eyebrow ? "mt-4" : ""}`}
-                      >
-                        {stats.map((stat, si) => (
-                          <div
-                            key={si}
-                            className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6"
-                          >
-                            <p className="text-3xl font-medium text-zinc-900">
-                              {stat.value}
-                            </p>
-                            <p className="mt-1.5 text-sm leading-6 text-zinc-500">
-                              {stat.label}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                      {block.citation ? (
-                        <p className="mt-3 text-xs text-zinc-400">{block.citation}</p>
-                      ) : null}
-                    </div>
-                  );
-                }
-
-                if (block.blockType === "imageGrid") {
-                  const items = block.items ?? [];
-                  const cols = block.columns === "1" ? 1 : 2;
-                  return (
-                    <div
-                      key={i}
-                      className={`grid grid-cols-1 gap-x-6 gap-y-10 ${cols === 2 ? "sm:grid-cols-2" : ""}`}
-                    >
-                      {items.map((item, ii) => {
-                        const url = mediaImageUrl(item.image);
-                        return (
-                          <div key={ii}>
-                            {url ? (
-                              <div className="overflow-hidden rounded-2xl bg-zinc-50">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
-                                  src={url}
-                                  alt={item.title ?? ""}
-                                  className="w-full object-cover"
-                                />
-                              </div>
-                            ) : null}
-                            {item.title ? (
-                              <p className="mt-3 text-base font-semibold text-zinc-900">
-                                {item.title}
-                              </p>
-                            ) : null}
-                            {item.caption ? (
-                              <p className="mt-1 text-sm leading-6 text-zinc-500">
-                                {item.caption}
-                              </p>
-                            ) : null}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  );
-                }
-
-                if (block.blockType === "image") {
-                  const url = mediaImageUrl(block.image);
-                  if (!url) return null;
-                  return (
-                    <div key={i}>
-                      <div className="overflow-hidden rounded-2xl bg-zinc-50">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={url} alt={block.caption ?? ""} className="w-full object-cover" />
-                      </div>
-                      {block.caption ? (
-                        <p className="mt-3 text-sm text-zinc-400">{block.caption}</p>
-                      ) : null}
-                    </div>
-                  );
-                }
-
-                return null;
-              })}
-            </div>
-          </div>
-        ) : !hasCaseStudy(project) ? (
-          <div className="mx-auto max-w-5xl">
-            <p className="text-lg leading-8 text-zinc-500">Full case study coming soon.</p>
-          </div>
-        ) : null}
-      </section>
-
-      {/* ============================================================ */}
-      {/* 3. NEXT PROJECT — previous / next                              */}
-      {/* ============================================================ */}
-      {previous || next ? (
-        <section className="px-6 py-10 sm:px-10">
-          <div className="mx-auto flex max-w-5xl items-center justify-between gap-6">
-            {previous ? (
-              <a
-                href={`/projects/${previous.slug}`}
-                className="group flex items-center gap-3 text-sm text-zinc-500 hover:text-zinc-900"
-              >
-                <Arrow direction="left" className="h-4 w-4 shrink-0 transition-transform group-hover:-translate-x-1" />
-                <span>
-                  <span className="block text-xs uppercase tracking-wide text-zinc-400">
-                    Previous
-                  </span>
-                  <span className="font-medium">{previous.title}</span>
-                </span>
-              </a>
-            ) : (
-              <span />
-            )}
-
-            {next ? (
-              <a
-                href={`/projects/${next.slug}`}
-                className="group flex items-center gap-3 text-right text-sm text-zinc-500 hover:text-zinc-900"
-              >
-                <span>
-                  <span className="block text-xs uppercase tracking-wide text-zinc-400">
-                    Next
-                  </span>
-                  <span className="font-medium">{next.title}</span>
-                </span>
-                <Arrow direction="right" className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
-              </a>
-            ) : (
-              <span />
-            )}
-          </div>
-        </section>
       ) : null}
 
-      <SiteFooter />
+      {chapter.media.map((block, bi) => (
+        <div key={bi} className={hasText || bi > 0 ? "mt-6" : ""}>
+          <ChapterMedia block={block} />
+        </div>
+      ))}
+    </section>
+  );
+}
+
+type MediaBlock = Chapter["media"][number];
+
+// What can sit inside a chapter: stat rows, and images placed "In the story".
+function ChapterMedia({ block }: { block: MediaBlock }) {
+  if (block.blockType === "statRow") return <StatRow block={block} />;
+  if (block.blockType === "image") {
+    const url = mediaImageUrl(block.image);
+    if (!url) return null;
+    return <StoryFigure url={url} caption={block.caption} />;
+  }
+  const items = (block.items ?? []).filter((it) => mediaImageUrl(it.image));
+  return (
+    <div className={`grid gap-4 ${block.columns === "1" ? "" : "@min-[34rem]:grid-cols-2"}`}>
+      {items.map((it, ii) => (
+        <StoryFigure key={ii} url={mediaImageUrl(it.image) as string} title={it.title} caption={it.caption} />
+      ))}
+    </div>
+  );
+}
+
+function StoryFigure({ url, title, caption }: { url: string; title?: string | null; caption?: string | null }) {
+  return (
+    <figure data-reveal="pop">
+      <div className="overflow-hidden rounded-xl bg-surface p-[2.5%]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt={title || caption || ""} loading="lazy" className="w-full rounded-lg" />
+      </div>
+      {title || caption ? (
+        <figcaption className="mt-2.5 px-0.5">
+          {title ? <span className="block font-medium">{title}</span> : null}
+          {caption ? <span className="mt-0.5 block leading-5 text-muted">{caption}</span> : null}
+        </figcaption>
+      ) : null}
+    </figure>
+  );
+}
+
+function StatRow({ block }: { block: Extract<MediaBlock, { blockType: "statRow" }> }) {
+  const stats = block.stats ?? [];
+  return (
+    <div>
+      {block.eyebrow ? <p className="label mb-3 text-faint">{block.eyebrow}</p> : null}
+      <div className="grid gap-3 @min-[34rem]:grid-cols-2 @min-[48rem]:grid-cols-3">
+        {stats.map((s, si) => (
+          <div key={si} data-reveal="pop" className="rounded-xl bg-surface p-4">
+            <p className="tabular text-[32px] font-medium leading-none tracking-[-0.02em]">{s.value}</p>
+            <p className="mt-2 leading-5 text-muted">{s.label}</p>
+          </div>
+        ))}
+      </div>
+      {block.citation ? <p className="mt-2 text-[12px] leading-5 text-faint">{block.citation}</p> : null}
     </div>
   );
 }
