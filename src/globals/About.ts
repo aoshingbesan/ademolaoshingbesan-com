@@ -61,7 +61,35 @@ export const About: GlobalConfig = {
       fields: [
         { name: "role", type: "text", required: true },
         { name: "company", type: "text", required: true },
+        {
+          name: "period",
+          type: "text",
+          admin: { description: 'e.g. "2024 – Present". Rows ending in "Present" also show under the bio on Home.' },
+        },
+        {
+          name: "lane",
+          type: "select",
+          options: [
+            { label: "Design", value: "design" },
+            { label: "Engineering", value: "engineering" },
+            { label: "Both", value: "both" },
+          ],
+          admin: { description: "Colours the dot next to this row." },
+        },
+      ],
+    },
+    {
+      name: "education",
+      type: "array",
+      fields: [
+        { name: "degree", type: "text", required: true },
+        { name: "institution", type: "text", required: true },
         { name: "period", type: "text" },
+        {
+          name: "grade",
+          type: "text",
+          admin: { description: 'e.g. "4.75/5.0 (Top Graduating Student)"' },
+        },
       ],
     },
     {
@@ -76,7 +104,19 @@ export const About: GlobalConfig = {
     {
       name: "skills",
       type: "array",
-      fields: [{ name: "skill", type: "text", required: true }],
+      fields: [
+        { name: "skill", type: "text", required: true },
+        {
+          name: "lane",
+          type: "select",
+          options: [
+            { label: "Design", value: "design" },
+            { label: "Engineering", value: "engineering" },
+            { label: "Both", value: "both" },
+          ],
+          admin: { description: "Colours the dot next to this row." },
+        },
+      ],
     },
     {
       name: "certifications",

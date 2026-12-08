@@ -9,9 +9,27 @@ export const Home: GlobalConfig = {
   },
   fields: [
     {
-      name: "tagline",
+      name: "role",
       type: "text",
-      label: "Hero tagline",
+      label: "Hero role label",
+      admin: { description: 'Short title next to your name, e.g. "Product Designer & Engineer".' },
+    },
+    {
+      name: "availability",
+      type: "text",
+      label: "Hero availability badge",
+      admin: {
+        description:
+          'Text in the status pill, e.g. "Open to work". Leave blank to hide the badge.',
+      },
+    },
+    {
+      name: "introBold",
+      type: "textarea",
+      label: "Hero intro (bold line)",
+      admin: {
+        description: "The short, bold value-prop line right under your name/role.",
+      },
     },
     {
       name: "bioPara1",
@@ -19,12 +37,30 @@ export const Home: GlobalConfig = {
       label: "Hero bio paragraph",
     },
     {
-      name: "companies",
+      name: "shippedWork",
       type: "array",
-      label: "Clients (hero line)",
+      label: "Hero — shipped work icons",
+      admin: {
+        description:
+          "Small clickable icons inline with the hero's opening line — things you've shipped. Each is a link; upload a square icon or it falls back to initials.",
+      },
       fields: [
-        { name: "name", type: "text", required: true },
-        { name: "url", type: "text" },
+        {
+          name: "label",
+          type: "text",
+          required: true,
+          admin: { description: 'Name shown on hover, e.g. "Lindy".' },
+        },
+        {
+          name: "url",
+          type: "text",
+          admin: { description: "Where the icon links to — live site or case study." },
+        },
+        {
+          name: "icon",
+          type: "upload",
+          relationTo: "media",
+        },
       ],
     },
     {
@@ -44,8 +80,26 @@ export const Home: GlobalConfig = {
       },
     },
     {
+      name: "alsoBuilding",
+      type: "array",
+      label: "Also building",
+      admin: {
+        description:
+          "Other things you're building outside client/case-study work — a small list near the bottom of Home. Each row links out.",
+      },
+      fields: [
+        { name: "title", type: "text", required: true },
+        { name: "description", type: "text", required: true },
+        { name: "url", type: "text", admin: { description: "Where the row links to." } },
+      ],
+    },
+    {
       name: "testimonials",
       type: "array",
+      admin: {
+        description:
+          "Not currently shown anywhere on the site (the Testimonials section was removed from Home) — kept here so the quotes aren't lost if it comes back.",
+      },
       fields: [
         { name: "quote", type: "textarea", required: true },
         { name: "name", type: "text", required: true },

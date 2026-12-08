@@ -54,12 +54,30 @@ export const StatRowBlock: Block = {
   ],
 };
 
+// Where an image block appears: the Show gallery (default), inside the Tell
+// story (in the chapter it follows), or both.
+const placementField = {
+  name: "placement",
+  type: "select" as const,
+  defaultValue: "show",
+  options: [
+    { label: "Show (designs gallery)", value: "show" },
+    { label: "In the story (Tell)", value: "story" },
+    { label: "Both", value: "both" },
+  ],
+  admin: {
+    description:
+      "Show: only in the Show gallery. In the story: inside the Tell chapter this block follows. Both: in the chapter and the gallery.",
+  },
+};
+
 // A grid of screenshots with captions — e.g. the numbered "1. Scope / 2.
 // Match / 3. Compare / 4. Track" step-through, or a before/after comparison.
 export const ImageGridBlock: Block = {
   slug: "imageGrid",
   labels: { singular: "Image Grid", plural: "Image Grids" },
   fields: [
+    placementField,
     {
       name: "columns",
       type: "select",
@@ -84,6 +102,7 @@ export const ImageBlock: Block = {
   slug: "image",
   labels: { singular: "Full-width Image", plural: "Full-width Images" },
   fields: [
+    placementField,
     { name: "image", type: "upload", relationTo: "media", required: true },
     { name: "caption", type: "text" },
   ],

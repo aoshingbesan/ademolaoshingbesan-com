@@ -189,12 +189,86 @@ export interface Project {
    */
   year?: string | null;
   /**
-   * Used for the filter tabs on the Projects page.
+   * Which side of the work this sits on. Drives the Design / Engineering filter, the lane colour, the card chip and which character appears on the case study. Left blank, it is guessed from Category.
+   */
+  lane?: ('design' | 'engineering') | null;
+  /**
+   * Your role, shown in the expanding chip on the project card and in the case study facts, e.g. "Founding Product Designer".
+   */
+  role?: string | null;
+  /**
+   * Hex colour of the mat the cover sits on (card, case study hero, Up next card), e.g. #F2C94C. Leave blank for a neutral mat.
+   */
+  brandColor?: string | null;
+  /**
+   * Optional short muted clip (6–15 s, MP4 or WebM) that autoplays on the card. The cover image is used as its poster.
+   */
+  coverVideo?: (number | null) | Media;
+  /**
+   * Shape of the card. Mixing shapes makes the two grid columns stagger naturally.
+   */
+  coverAspect?: ('3/2' | '4/3' | '5/4' | '1/1' | '4/5' | '16/10') | null;
+  /**
+   * Shows the card, but locked, with a “Work in progress” tag instead of a link.
+   */
+  wip?: boolean | null;
+  /**
+   * One or two sentences at the top of the case study. Wrap the result in *asterisks* to colour it, e.g. “…which *cut onboarding time by 40%*.”
+   */
+  tldr?: string | null;
+  /**
+   * 2–3 numbers under the TL;DR. Falls back to the single highlight stat below.
+   */
+  stats?:
+    | {
+        /**
+         * e.g. "+40%"
+         */
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Free label, e.g. "Product Design", "Frontend". Used to guess the lane when Lane is blank.
    */
   category?: string | null;
+  /**
+   * The company/product name shown first in the Selected Works meta line on Home, e.g. "Lindy", "UrbanQuest Inc."
+   */
+  client?: string | null;
+  /**
+   * Project stage/scope shown in the Selected Works meta line and tags on Home, e.g. "0 to 1", "Design and build".
+   */
+  stage?: string | null;
+  /**
+   * Bold callout number in the Selected Works card on Home, e.g. "4+", "+200%". Leave blank to hide the stat line.
+   */
+  statValue?: string | null;
+  /**
+   * The sentence next to the stat value, e.g. "surfaces for Lindy's AI, built to drive usage and retention".
+   */
+  statLabel?: string | null;
   description?: string | null;
+  /**
+   * Up to 3 short tag pills shown on the Selected Works card on Home (separate from Tools, used on the case study page).
+   */
+  tags?:
+    | {
+        tag: string;
+        id?: string | null;
+      }[]
+    | null;
   coverImage?: (number | null) | Media;
   liveUrl?: string | null;
+  /**
+   * Button text on the project card (Home and Work archive), e.g. "Read case study", "View live site", "View on Dribbble". Leave blank to auto-pick: "Read case study" if this project has case study content, else "View live site" if it has a live URL.
+   */
+  ctaLabel?: string | null;
+  /**
+   * Where the card's CTA goes. Leave blank to auto-pick the case study page or the live site URL. Only takes effect together with a CTA label above.
+   */
+  ctaUrl?: string | null;
   /**
    * e.g. "Professional", "Side project"
    */
@@ -228,7 +302,7 @@ export interface Project {
       }[]
     | null;
   /**
-   * The narrative body — add as many sections as this project needs, in any order.
+   * The case study, in any order. TELL (the story): Text Sections and Stat Rows. SHOW (the designs): Full-width Images and Image Grids. A Tell | Show switch appears on the page only when at least one image block is added.
    */
   content?:
     | (
@@ -281,6 +355,10 @@ export interface Project {
             blockType: 'statRow';
           }
         | {
+            /**
+             * Show: only in the Show gallery. In the story: inside the Tell chapter this block follows. Both: in the chapter and the gallery.
+             */
+            placement?: ('show' | 'story' | 'both') | null;
             columns?: ('1' | '2') | null;
             items?:
               | {
@@ -298,6 +376,10 @@ export interface Project {
             blockType: 'imageGrid';
           }
         | {
+            /**
+             * Show: only in the Show gallery. In the story: inside the Tell chapter this block follows. Both: in the chapter and the gallery.
+             */
+            placement?: ('show' | 'story' | 'both') | null;
             image: number | Media;
             caption?: string | null;
             id?: string | null;
@@ -481,10 +563,36 @@ export interface ProjectsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   year?: T;
+  lane?: T;
+  role?: T;
+  brandColor?: T;
+  coverVideo?: T;
+  coverAspect?: T;
+  wip?: T;
+  tldr?: T;
+  stats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
   category?: T;
+  client?: T;
+  stage?: T;
+  statValue?: T;
+  statLabel?: T;
   description?: T;
+  tags?:
+    | T
+    | {
+        tag?: T;
+        id?: T;
+      };
   coverImage?: T;
   liveUrl?: T;
+  ctaLabel?: T;
+  ctaUrl?: T;
   projectType?: T;
   timeline?: T;
   team?:
@@ -535,6 +643,7 @@ export interface ProjectsSelect<T extends boolean = true> {
         imageGrid?:
           | T
           | {
+              placement?: T;
               columns?: T;
               items?:
                 | T
@@ -550,6 +659,7 @@ export interface ProjectsSelect<T extends boolean = true> {
         image?:
           | T
           | {
+              placement?: T;
               image?: T;
               caption?: T;
               id?: T;
@@ -629,12 +739,33 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Home {
   id: number;
-  tagline?: string | null;
+  /**
+   * Short title next to your name, e.g. "Product Designer & Engineer".
+   */
+  role?: string | null;
+  /**
+   * Text in the status pill, e.g. "Open to work". Leave blank to hide the badge.
+   */
+  availability?: string | null;
+  /**
+   * The short, bold value-prop line right under your name/role.
+   */
+  introBold?: string | null;
   bioPara1?: string | null;
-  companies?:
+  /**
+   * Small clickable icons inline with the hero's opening line — things you've shipped. Each is a link; upload a square icon or it falls back to initials.
+   */
+  shippedWork?:
     | {
-        name: string;
+        /**
+         * Name shown on hover, e.g. "Lindy".
+         */
+        label: string;
+        /**
+         * Where the icon links to — live site or case study.
+         */
         url?: string | null;
+        icon?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
@@ -642,6 +773,23 @@ export interface Home {
    * Pick up to 4 projects to feature here, in order. Each links straight to its case study — the live-site link (if any) lives on that case study page, not here.
    */
   selectedWorks?: (number | Project)[] | null;
+  /**
+   * Other things you're building outside client/case-study work — a small list near the bottom of Home. Each row links out.
+   */
+  alsoBuilding?:
+    | {
+        title: string;
+        description: string;
+        /**
+         * Where the row links to.
+         */
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Not currently shown anywhere on the site (the Testimonials section was removed from Home) — kept here so the quotes aren't lost if it comes back.
+   */
   testimonials?:
     | {
         quote: string;
@@ -692,7 +840,26 @@ export interface About {
     | {
         role: string;
         company: string;
+        /**
+         * e.g. "2024 – Present". Rows ending in "Present" also show under the bio on Home.
+         */
         period?: string | null;
+        /**
+         * Colours the dot next to this row.
+         */
+        lane?: ('design' | 'engineering' | 'both') | null;
+        id?: string | null;
+      }[]
+    | null;
+  education?:
+    | {
+        degree: string;
+        institution: string;
+        period?: string | null;
+        /**
+         * e.g. "4.75/5.0 (Top Graduating Student)"
+         */
+        grade?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -706,6 +873,10 @@ export interface About {
   skills?:
     | {
         skill: string;
+        /**
+         * Colours the dot next to this row.
+         */
+        lane?: ('design' | 'engineering' | 'both') | null;
         id?: string | null;
       }[]
     | null;
@@ -725,16 +896,27 @@ export interface About {
  * via the `definition` "home_select".
  */
 export interface HomeSelect<T extends boolean = true> {
-  tagline?: T;
+  role?: T;
+  availability?: T;
+  introBold?: T;
   bioPara1?: T;
-  companies?:
+  shippedWork?:
     | T
     | {
-        name?: T;
+        label?: T;
         url?: T;
+        icon?: T;
         id?: T;
       };
   selectedWorks?: T;
+  alsoBuilding?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        url?: T;
+        id?: T;
+      };
   testimonials?:
     | T
     | {
@@ -781,6 +963,16 @@ export interface AboutSelect<T extends boolean = true> {
         role?: T;
         company?: T;
         period?: T;
+        lane?: T;
+        id?: T;
+      };
+  education?:
+    | T
+    | {
+        degree?: T;
+        institution?: T;
+        period?: T;
+        grade?: T;
         id?: T;
       };
   howIWork?:
@@ -794,6 +986,7 @@ export interface AboutSelect<T extends boolean = true> {
     | T
     | {
         skill?: T;
+        lane?: T;
         id?: T;
       };
   certifications?:
