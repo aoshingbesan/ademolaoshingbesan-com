@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown } from "@/components/site/icons";
 import { viewFor } from "@/components/site/side-nav";
 import { setTheme, useTheme } from "@/components/site/theme-toggle";
+import { chatLabelFor, useChat } from "@/components/site/chat/chat-context";
 import { LANE_LABEL, laneHref, parseLane, type LaneFilter } from "@/lib/lanes";
 import type { ProjectSummary } from "@/lib/payload-queries";
 
@@ -20,6 +21,7 @@ export function MobileNav({ projects, email }: { projects: ProjectSummary[]; ema
   const lane = view === "home" ? parseLane(searchParams.get("lane")) : "all";
   const [open, setOpen] = useState(false);
   const theme = useTheme();
+  const chat = useChat();
   const [openedAt, setOpenedAt] = useState(pathname + searchParams.toString());
 
   // Close when the route changes (adjusting state during render, not in an effect).
@@ -141,6 +143,19 @@ export function MobileNav({ projects, email }: { projects: ProjectSummary[]; ema
           <Link href="/playground" className="rounded-xl bg-ground px-2 py-2.5 text-center font-medium">Playground</Link>
           <a href={`mailto:${email}`} className="rounded-xl bg-ink px-2 py-2.5 text-center font-medium text-on-ink">Say hi</a>
         </div>
+
+        {/* AI chat */}
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false);
+            chat.setOpen(true);
+          }}
+          className="mt-2 flex w-full items-center justify-between rounded-xl bg-ink px-3 py-2.5 font-medium text-on-ink"
+        >
+          <span>{chatLabelFor(pathname)}</span>
+          <span className="text-[12px] opacity-70">AI chat</span>
+        </button>
 
         {/* Light / dark lives here on phones (no floating button). */}
         <button

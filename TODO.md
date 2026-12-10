@@ -2,28 +2,32 @@
 
 > What's left after the redesign, plus plans for SEO, analytics and a page-aware AI chat.
 > Companion to `REFERENCE_ANALYSIS.md` (design decisions). Tick items off as they're done.
-> Last updated: 9 Dec 2026 (analytics and chat decisions recorded).
+> Last updated: 10 Dec 2026 (redesign on a Vercel preview; chat front end committed).
 
 ---
 
 ## 0. Where things stand
 
-- The redesign is built and tested on desktop and mobile (390 px). It lives only on the `development` branch, **uncommitted**.
+- The redesign is built, tested on desktop and mobile (390 px), committed on `development` and open as **PR #2** (`development` → `main`). **Not merged; the live site is still the old version.**
+- The PR #2 Vercel preview builds (fixed 10 Dec 2026 by adding `PAYLOAD_SECRET` to the Vercel project for Production and Preview). Previews are behind Vercel login.
+- The AI chat **front end** is committed on the `ai-chat-preview` branch (not in PR #2 yet). Answers are canned; there is no backend.
 - Two database migrations are **already applied to the live Neon database** (`add_lanes_and_case_fields`, `add_image_placement`). Both only add things, so the live site, still on the old code, keeps working.
 - Development-only placeholder designs show in the Show view (see `src/lib/case-study.ts`, "DEVELOPMENT ONLY"). They never appear in production builds.
 
 ---
 
 ## Agreed order (9 Dec 2026)
-1. Commit the redesign and open a PR (not merged / not live yet)
+1. ~~Commit the redesign and open a PR (not merged / not live yet)~~ Done: PR #2
 2. PostHog analytics (cookieless)
 3. SEO basics
 4. AI chat (Sonnet 5.5, pill entry, $10/month cap, Upstash rate limits, anonymous logs in Payload)
 
 ## 1. Ship the redesign (do first)
 
-- [ ] Commit in logical chunks: shell and nav · Home · About · Playground · case studies + Tell / Show · mobile pass.
-- [ ] Open a pull request `development` → `main`; check the Vercel preview deploy on desktop and a real phone.
+- [x] Commit the redesign.
+- [x] Open a pull request `development` → `main` (PR #2); Vercel preview build passing.
+- [ ] Check the Vercel preview on desktop and a real phone.
+- [ ] Decide whether the chat front end (`ai-chat-preview`) joins PR #2 before launch, or waits for the real backend.
 - [ ] Merge and deploy. The live database already has the new fields, so no migration is needed at deploy time.
 - [ ] After deploy, spot-check the Payload admin at `/admin` (new fields: Lane, Brand colour, Cover video/shape, TL;DR, Stats, Placement).
 
@@ -151,11 +155,16 @@ Settings to use: low `effort` for chat (fast, concise), streaming, and the serve
 - [ ] **Privacy + logging** (decided: anonymous): say in the widget that messages are processed by an AI provider. Log questions **anonymously** only (no IP, no name, no email; just the question, the page and a timestamp) to learn what visitors want to know. Answers that contain an email a visitor typed are not logged.
 - [ ] **Quality check**: a small list of 20 realistic visitor questions to test answers against before launch.
 
+### Front end — done (10 Dec 2026, branch `ai-chat-preview`)
+- [x] Floating chat character, bottom-right on desktop; a page-tailored label slides out on hover ("Ask about my work" / "this case study" / "more about me" / "the playground"). Scroll ↑ / ↓ buttons stack above it; the theme switch moved top-right.
+- [x] Chat panel (desktop card; bottom sheet on phones, opened from the menu) with page-aware suggested questions and mock streamed answers, marked "Preview".
+- [ ] Wire it to the real route below, then remove the mock answers and the Preview tag.
+
 ### Decisions
 - [x] Model: **Claude Sonnet 5.5** (9 Dec 2026)
 - [x] Logging: **anonymous** questions only (9 Dec 2026)
 - [x] Rate limits: **yes**, per visitor (9 Dec 2026)
-- [x] Entry point: an **"Ask about my work" pill** (left card on desktop, mobile menu on phones); the character is the chat's avatar. Not character clicks, which already switch lanes on Home (9 Dec 2026)
+- [x] Entry point: an **"Ask about my work" pill** (left card on desktop, mobile menu on phones); the character is the chat's avatar. Not character clicks, which already switch lanes on Home (9 Dec 2026). *Changed 10 Dec 2026:* on desktop it's a floating chat character, bottom-right, with the label on hover.
 - [x] Monthly budget: **$10/month** spend limit in the Anthropic Console (9 Dec 2026)
 - [x] Rate-limit storage: **Upstash Redis** via the Vercel Marketplace (9 Dec 2026)
 - [x] Anonymous logs: a Payload collection **"Chat questions"** (question, page, time) (9 Dec 2026)

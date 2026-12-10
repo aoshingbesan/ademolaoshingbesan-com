@@ -3,6 +3,9 @@ import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 
+import { ChatProvider } from "@/components/site/chat/chat-context";
+import { FloatingChatLauncher } from "@/components/site/chat/chat-launcher";
+import { ChatPanel } from "@/components/site/chat/chat-panel";
 import { MobileNav } from "@/components/site/mobile-nav";
 import { SideNav } from "@/components/site/side-nav";
 import { ThemeToggle } from "@/components/site/theme-toggle";
@@ -13,13 +16,20 @@ import "./globals.css";
 // Type: Geist for everything (voice, content and titles), Geist Mono for
 // labels and navigation. See REFERENCE_ANALYSIS.md §4 and §12.
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
 
-const description = "Ademola Oshingbesan: Product Designer and Design Engineer. Designs it, then builds it.";
+const description =
+  "Ademola Oshingbesan: Product Designer and Design Engineer. Designs it, then builds it.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ademolaoshingbesan.com"),
-  title: { default: "Ademola Oshingbesan", template: "%s · Ademola Oshingbesan" },
+  title: {
+    default: "Ademola Oshingbesan",
+    template: "%s · Ademola Oshingbesan",
+  },
   description,
   openGraph: {
     title: "Ademola Oshingbesan",
@@ -34,7 +44,13 @@ export const metadata: Metadata = {
 // left whose nav never remounts, and the work panel on the right under a
 // fixed rounded frame. Each route fills the left column through the @aside
 // parallel-route slot and the right panel through children.
-export default async function RootLayout({ children, aside }: { children: ReactNode; aside: ReactNode }) {
+export default async function RootLayout({
+  children,
+  aside,
+}: {
+  children: ReactNode;
+  aside: ReactNode;
+}) {
   const projects = await getProjectSummaries();
 
   return (
@@ -53,35 +69,42 @@ export default async function RootLayout({ children, aside }: { children: ReactN
         />
       </head>
       <body>
-        <a
-          href="#main"
-          className="label fixed left-3 top-3 z-[70] -translate-y-20 rounded-full bg-ink px-4 py-2 text-on-ink focus:translate-y-0"
-        >
-          Skip to content
-        </a>
+        <ChatProvider>
+          <a
+            href="#main"
+            className="label fixed left-3 top-3 z-[70] -translate-y-20 rounded-full bg-ink px-4 py-2 text-on-ink focus:translate-y-0"
+          >
+            Skip to content
+          </a>
 
-        <Suspense>
-          <MobileNav projects={projects} email={site.email} />
-        </Suspense>
+          <Suspense>
+            <MobileNav projects={projects} email={site.email} />
+          </Suspense>
 
-        <div className="app">
-          <aside className="side" aria-label="About Ademola">
-            <div className="max-[960px]:hidden">
-              <Suspense fallback={<div className="lnav rounded-full bg-surface" />}>
-                <SideNav projects={projects} />
-              </Suspense>
-            </div>
-            {aside}
-          </aside>
+          <div className="app">
+            <aside className="side" aria-label="About Ademola">
+              <div className="max-[960px]:hidden">
+                <Suspense
+                  fallback={<div className="lnav rounded-full bg-surface" />}
+                >
+                  <SideNav projects={projects} />
+                </Suspense>
+              </div>
+              {aside}
+            </aside>
 
-          <main id="main" className="work anim-rise [--d:400ms]">
-            {children}
-          </main>
+            <main id="main" className="work anim-rise [--d:400ms]">
+              {children}
+            </main>
 
-          <div className="work-frame" aria-hidden />
-        </div>
+            <div className="work-frame" aria-hidden />
+          </div>
 
-        <ThemeToggle />
+          <ThemeToggle />
+
+          <FloatingChatLauncher />
+          <ChatPanel />
+        </ChatProvider>
       </body>
     </html>
   );

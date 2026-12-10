@@ -23,7 +23,7 @@ export function ProjectGridView({ projects, lane }: { projects: ProjectCardData[
 
   return (
     <section aria-labelledby="work-heading" data-lane={lane === "all" ? undefined : lane}>
-      <div className="mb-5 flex items-baseline justify-between gap-4">
+      <div className="mb-5 flex items-baseline justify-between gap-4 min-[961px]:pr-12">
         <h2 id="work-heading" className="font-medium text-mode transition-colors">
           {lane === "all" ? "All work" : `${LANE_LABEL[lane]} work`}
         </h2>

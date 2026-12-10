@@ -2,7 +2,12 @@ import { Suspense } from "react";
 
 import { Characters, HomeCharacters } from "@/components/site/characters";
 import { HomeName } from "@/components/site/home-name";
-import { CornerArrow, GitHubIcon, LinkedInIcon, MailIcon } from "@/components/site/icons";
+import {
+  CornerArrow,
+  GitHubIcon,
+  LinkedInIcon,
+  MailIcon,
+} from "@/components/site/icons";
 import { NameBlock, SideBody, SideCard } from "@/components/site/identity";
 import { KeywordBio } from "@/components/site/keyword-bio";
 import { PillLink } from "@/components/site/pill-link";
@@ -31,9 +36,7 @@ export default async function HomeAside() {
 
   return (
     <SideBody>
-      <Suspense
-        fallback={<NameBlock compact title={site.name} />}
-      >
+      <Suspense fallback={<NameBlock compact title={site.name} />}>
         <HomeName name={site.name} />
       </Suspense>
 
@@ -66,44 +69,46 @@ export default async function HomeAside() {
           </div>
 
           {/* Contact: small plain icons, right under the bio. */}
-          <ul
-            className="mt-4 flex items-center gap-1 text-muted"
-            aria-label="Contact"
-          >
-            {[
-              {
-                label: "Email",
-                href: `mailto:${site.email}`,
-                icon: <MailIcon className="h-[18px] w-[18px]" />,
-              },
-              {
-                label: "LinkedIn",
-                href: site.links.linkedin,
-                icon: <LinkedInIcon className="h-[17px] w-[17px]" />,
-              },
-              {
-                label: "GitHub",
-                href: `https://github.com/${site.githubUsername}`,
-                icon: <GitHubIcon className="h-[17px] w-[17px]" />,
-              },
-            ].map((c) => (
-              <li key={c.label}>
-                <a
-                  href={c.href}
-                  aria-label={c.label}
-                  target={c.href.startsWith("mailto:") ? undefined : "_blank"}
-                  rel={
-                    c.href.startsWith("mailto:")
-                      ? undefined
-                      : "noopener noreferrer"
-                  }
-                  className="grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-ground hover:text-ink"
-                >
-                  {c.icon}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <ul
+              className="flex items-center gap-1 text-muted"
+              aria-label="Contact"
+            >
+              {[
+                {
+                  label: "Email",
+                  href: `mailto:${site.email}`,
+                  icon: <MailIcon className="h-[18px] w-[18px]" />,
+                },
+                {
+                  label: "LinkedIn",
+                  href: site.links.linkedin,
+                  icon: <LinkedInIcon className="h-[17px] w-[17px]" />,
+                },
+                {
+                  label: "GitHub",
+                  href: `https://github.com/${site.githubUsername}`,
+                  icon: <GitHubIcon className="h-[17px] w-[17px]" />,
+                },
+              ].map((c) => (
+                <li key={c.label}>
+                  <a
+                    href={c.href}
+                    aria-label={c.label}
+                    target={c.href.startsWith("mailto:") ? undefined : "_blank"}
+                    rel={
+                      c.href.startsWith("mailto:")
+                        ? undefined
+                        : "noopener noreferrer"
+                    }
+                    className="grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-ground hover:text-ink"
+                  >
+                    {c.icon}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Latest roles, no heading: current first, then the most recent past ones. */}

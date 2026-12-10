@@ -972,3 +972,94 @@ body {
     translate: -60px 0;
   }
 }
+
+/* The chat character: blinks every few seconds, typing dots bounce. */
+.chat-buddy-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: buddy-blink 4.6s infinite;
+}
+@keyframes buddy-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+.chat-buddy-dots circle {
+  animation: buddy-dot 1.4s ease-in-out infinite;
+}
+.chat-buddy-dots circle:nth-child(2) { animation-delay: 0.15s; }
+.chat-buddy-dots circle:nth-child(3) { animation-delay: 0.3s; }
+@keyframes buddy-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.85; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+
+/* Chat launcher: the floating chat-bubble character */
+.chat-float-buddy {
+  display: block;
+  filter: drop-shadow(0 10px 14px rgb(24 24 27 / 0.22));
+  animation:
+    buddy-arrive 0.7s var(--spring) 0.9s backwards,
+    buddy-float 3.4s ease-in-out 1.6s infinite;
+  transition: transform 0.35s var(--spring);
+}
+@keyframes buddy-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.6);
+  }
+}
+@keyframes buddy-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.chat-buddy-pupils {
+  transition: transform 0.3s var(--spring);
+}
+
+/* The prompt: hidden until the character is hovered or focused. */
+.chat-float-label {
+  background: linear-gradient(120deg, var(--design), var(--engineering));
+  box-shadow: 0 10px 26px -12px rgb(0 0 0 / 0.45);
+  opacity: 0;
+  transform: translateX(14px) scale(0.92);
+  transform-origin: 100% 50%;
+  pointer-events: none;
+  transition:
+    opacity 0.2s var(--glide),
+    transform 0.4s var(--spring);
+}
+.chat-float-tail {
+  background: var(--surface);
+  border-top: 1px solid var(--engineering);
+  border-right: 1px solid var(--engineering);
+}
+.chat-float-arrow {
+  background: linear-gradient(135deg, var(--design), var(--engineering));
+  transition: transform 0.35s var(--spring);
+}
+.chat-float:focus-visible .chat-float-label {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .chat-float:hover .chat-float-label {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .chat-float:hover .chat-float-buddy {
+    animation: none;
+    transform: translateY(-3px) scale(1.07) rotate(-4deg);
+  }
+  /* Glance toward the prompt. */
+  .chat-float:hover .chat-buddy-pupils {
+    transform: translate(-3px, -1px);
+  }
+  .chat-float:hover .chat-buddy-dots circle {
+    animation-duration: 0.7s;
+  }
+  .chat-float:hover .chat-float-arrow {
+    transform: translateX(2px);
+  }
+}
+
