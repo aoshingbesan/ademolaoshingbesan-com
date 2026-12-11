@@ -96,7 +96,9 @@ export function ProjectCard({ project, index }: { project: ProjectCardData; inde
     } else {
       f.raf = requestAnimationFrame(draw);
     }
-    el.style.transform = `translate(${f.x - el.offsetWidth / 2}px, ${f.y - el.offsetHeight / 2}px)`;
+    // Lean into the direction of travel, like it's being dragged along.
+    const tilt = Math.max(-10, Math.min(10, (f.tx - f.x) * 0.18));
+    el.style.transform = `translate(${f.x - el.offsetWidth / 2}px, ${f.y - el.offsetHeight / 2}px) rotate(${tilt}deg)`;
   }
 
   function track(e: React.PointerEvent, snap: boolean) {
@@ -220,8 +222,9 @@ export function ProjectCard({ project, index }: { project: ProjectCardData; inde
       {caption}
       <span ref={cursorRef} className="pcard-cursor" aria-hidden>
         <span className="pcard-cursor-pill" data-kind={project.cursor.kind}>
-          {project.cursor.label}
-          {cursorIcon}
+          <span className="pcard-cursor-mark" />
+          <span className="pcard-cursor-text">{project.cursor.label}</span>
+          <span className="pcard-cursor-icon">{cursorIcon}</span>
         </span>
       </span>
     </>

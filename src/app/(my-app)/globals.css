@@ -482,31 +482,67 @@ body {
 .pcard-cursor-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 14px 0 16px;
+  gap: 9px;
+  height: 38px;
+  padding: 0 6px 0 14px;
   border-radius: 99px;
   white-space: nowrap;
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 74%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--surface) 60%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent),
+    0 14px 30px -14px rgb(0 0 0 / 0.55);
+  opacity: 0;
+  scale: 0.55;
+  filter: blur(4px);
+  transition:
+    opacity 0.2s var(--glide),
+    scale 0.45s var(--spring-chip),
+    filter 0.3s var(--glide);
+}
+/* The lane-coloured square marker. */
+.pcard-cursor-mark {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--mode);
+  transition: transform 0.5s var(--spring-chip);
+}
+/* Icon in a small lane-coloured disc at the end. */
+.pcard-cursor-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 99px;
   background: var(--mode);
   color: var(--on-mode);
-  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.5);
-  opacity: 0;
-  scale: 0.4;
-  transition:
-    opacity 0.18s var(--glide),
-    scale 0.4s var(--spring-chip);
 }
-.pcard-cursor-pill:is([data-kind="soon"], [data-kind="writing"]) {
-  background: var(--ink);
-  color: var(--on-ink);
+/* Not ready yet: hollow marker that breathes, quiet grey disc. */
+.pcard-cursor-pill:is([data-kind="soon"], [data-kind="writing"]) .pcard-cursor-mark {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--mode);
+}
+.pcard-cursor-pill:is([data-kind="soon"], [data-kind="writing"]) .pcard-cursor-icon {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--muted);
 }
 @keyframes pen-write {
   0%, 100% { transform: rotate(0deg) translate(0, 0); }
   30% { transform: rotate(-10deg) translate(-1px, 0); }
   60% { transform: rotate(6deg) translate(1px, -1px); }
+}
+@keyframes mark-breathe {
+  0%, 100% { transform: rotate(45deg) scale(1); opacity: 1; }
+  50% { transform: rotate(45deg) scale(0.7); opacity: 0.55; }
 }
 @media (hover: hover) and (pointer: fine) {
   .pcard {
@@ -518,8 +554,16 @@ body {
   .pcard:hover .pcard-cursor-pill {
     opacity: 1;
     scale: 1;
+    filter: none;
   }
-  .pcard:hover .pcard-cursor-pill[data-kind="case"] svg {
+  /* Ready: the square turns to a diamond as it arrives. */
+  .pcard:hover .pcard-cursor-pill:is([data-kind="case"], [data-kind="site"]) .pcard-cursor-mark {
+    transform: rotate(45deg);
+  }
+  .pcard:hover .pcard-cursor-pill:is([data-kind="soon"], [data-kind="writing"]) .pcard-cursor-mark {
+    animation: mark-breathe 1.6s ease-in-out infinite;
+  }
+  .pcard:hover .pcard-cursor-pill[data-kind="case"] .pcard-cursor-icon svg {
     animation: nudge-x 1s var(--glide) infinite;
   }
   .pcard:hover .pcard-cursor-pen {
@@ -528,9 +572,10 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .pcard-cursor-pill,
-  .pcard-cursor-pill svg {
-    transition: opacity 0.15s linear;
+  .pcard-cursor-pill * {
+    transition: opacity 0.15s linear !important;
     animation: none !important;
+    filter: none !important;
   }
 }
 
