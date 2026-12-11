@@ -4,17 +4,18 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { ArrowRight, GitHubIcon, LinkedInIcon, MailIcon } from "@/components/site/icons";
+import { ArrowRight, ArrowUpRight, GitHubIcon, LinkedInIcon, MailIcon } from "@/components/site/icons";
 import { setTheme, useTheme } from "@/components/site/theme-toggle";
 import type { ProjectSummary } from "@/lib/payload-queries";
 import { site } from "@/lib/site-data";
 
 // ≤960px only. A frosted bar at the top: light / dark switch on the left,
-// the name (home) in the middle, Menu on the right. The menu itself is just
-// the other pages and how to get in touch; the lane switch lives above the
+// Menu on the right. The menu itself is just the pages (Work is home) and
+// how to get in touch; the lane switch lives above the
 // work on Home, and the chat is the floating character.
 
 const PAGES = [
+  { href: "/", label: "Work", sub: "Case studies & projects" },
   { href: "/about", label: "About me", sub: "Story & experience" },
   { href: "/playground", label: "Playground", sub: "Experiments & visuals" },
 ];
@@ -58,13 +59,13 @@ export function MobileNav({ email }: { projects?: ProjectSummary[]; email: strin
   return (
     <div className="min-[961px]:hidden">
       {/* Top bar */}
-      <div className="mnav-bar fixed inset-x-3 top-3 z-50 grid h-[52px] grid-cols-[1fr_auto_1fr] items-center rounded-full px-1.5">
+      <div className="mnav-bar fixed inset-x-3 top-3 z-50 flex h-[52px] items-center justify-between rounded-full px-1.5">
         {/* Light / dark */}
         <button
           type="button"
           onClick={() => setTheme(dark ? "light" : "dark")}
           aria-label={`Switch to ${dark ? "light" : "dark"} mode`}
-          className="relative grid h-10 w-[80px] grid-cols-2 items-center justify-self-start rounded-full bg-ground p-1"
+          className="relative grid h-10 w-[80px] grid-cols-2 items-center rounded-full bg-ground p-1"
         >
           <span
             className={`absolute bottom-1 left-1 top-1 w-[36px] rounded-full bg-surface shadow-[0_2px_8px_-3px_rgb(0_0_0/0.3)] transition-transform duration-400 ease-spring ${dark ? "translate-x-[36px]" : ""}`}
@@ -79,11 +80,6 @@ export function MobileNav({ email }: { projects?: ProjectSummary[]; email: strin
           </svg>
         </button>
 
-        {/* Name, home */}
-        <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className="px-2 text-[15px] font-semibold tracking-[-0.02em]">
-          Ademola
-        </Link>
-
         {/* Menu */}
         <button
           type="button"
@@ -94,7 +90,7 @@ export function MobileNav({ email }: { projects?: ProjectSummary[]; email: strin
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
-          className="flex h-10 items-center gap-2 justify-self-end rounded-full bg-ink pl-3.5 pr-3 text-[14px] font-medium text-on-ink"
+          className="flex h-10 items-center gap-2 rounded-full bg-ink pl-3.5 pr-3 text-[14px] font-medium text-on-ink"
         >
           {open ? "Close" : "Menu"}
           <span className={`mnav-burger ${open ? "is-open" : ""}`} aria-hidden>
@@ -137,6 +133,21 @@ export function MobileNav({ email }: { projects?: ProjectSummary[]; email: strin
               </Link>
             </li>
           ))}
+          <li className="mnav-item" style={stagger()}>
+            <a
+              href={site.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 rounded-2xl px-3.5 py-3.5 active:bg-ground"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-[17px] font-medium leading-tight tracking-[-0.01em]">My résumé</span>
+                <span className="mt-0.5 block text-[13px] text-faint">Experience & skills · PDF</span>
+              </span>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-faint" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
         </ul>
 
         {/* Get in touch */}
