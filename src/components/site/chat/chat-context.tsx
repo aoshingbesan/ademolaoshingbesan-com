@@ -24,6 +24,7 @@ export function useChat() {
 export function chatLabelFor(pathname: string): string {
   if (pathname.startsWith("/projects/")) return "Ask about this case study";
   if (pathname.startsWith("/about")) return "Ask more about me";
+  if (pathname.startsWith("/resume")) return "Ask about my experience";
   if (pathname.startsWith("/playground")) return "Ask about the playground";
   return "Ask about my work";
 }

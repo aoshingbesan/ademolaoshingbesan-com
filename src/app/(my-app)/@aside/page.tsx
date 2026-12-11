@@ -67,9 +67,7 @@ export default async function HomeAside() {
             </p>
             <p>
               See my{" "}
-              <PillLink href={site.resumeUrl} external>
-                Résumé
-              </PillLink>
+<PillLink href="/resume">Résumé</PillLink>
             </p>
             {/* Or say hi: small plain icons on the same line. */}
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

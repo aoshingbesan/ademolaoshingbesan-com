@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
-import { ArrowUpRight, DownloadIcon } from "@/components/site/icons";
+import Link from "next/link";
+
+import { ArrowUpRight } from "@/components/site/icons";
 import { LaneDot } from "@/components/site/identity";
 import { PhotoCarousel } from "@/components/site/photo-carousel";
 import { RevealScope } from "@/components/site/reveal";
@@ -100,16 +102,15 @@ export default async function AboutPage() {
           <SectionTitle
             id="exp-heading"
             action={
-              <a
-                href={site.resumeUrl}
-                download
+              <Link
+                href="/resume"
                 className="group label inline-flex shrink-0 items-center gap-2 rounded-full bg-ground py-1 pl-3 pr-1 text-[12px] text-ink transition-colors hover:bg-line"
               >
-                Download résumé
+                Full résumé
                 <span className="grid h-6 w-6 place-items-center rounded-full bg-ink text-on-ink">
-                  <DownloadIcon className="h-3 w-3 transition-transform duration-300 ease-spring group-hover-fine:translate-y-px" />
+                  <ArrowUpRight className="h-3 w-3 transition-transform duration-300 ease-spring group-hover-fine:-translate-y-px group-hover-fine:translate-x-px" />
                 </span>
-              </a>
+              </Link>
             }
           >
             Experience

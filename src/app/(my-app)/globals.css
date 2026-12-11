@@ -1262,3 +1262,77 @@ body {
     transition: none !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Résumé (/resume)                                                    */
+/* ------------------------------------------------------------------ */
+.resume-timeline::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  bottom: 12px;
+  width: 1px;
+  background: var(--line);
+}
+
+/* Save as PDF: just the document, light, one column. */
+@media print {
+  @page {
+    margin: 14mm 15mm;
+  }
+  :root,
+  :root[data-theme="dark"] {
+    --ground: #f2f2f4;
+    --surface: #ffffff;
+    --ink: #18181b;
+    --muted: rgb(24 24 27 / 0.72);
+    --faint: rgb(24 24 27 / 0.55);
+    --line: rgb(24 24 27 / 0.12);
+    --design: #6d3fe6;
+    --engineering: #0a7f57;
+    color-scheme: light;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .side,
+  .work-frame,
+  .fixed {
+    display: none !important;
+  }
+  .app {
+    display: block;
+    padding: 0;
+    min-height: 0;
+  }
+  .work {
+    padding: 0;
+    border-radius: 0;
+    background: #fff;
+    animation: none !important;
+  }
+  .anim-enter,
+  .anim-rise {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .resume-section {
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
+  /* Long entries may split between bullets, never inside one. */
+  .resume li li,
+  .resume-code,
+  .resume-section h2 {
+    break-inside: avoid;
+  }
+  .resume h3 {
+    break-after: avoid;
+  }
+  .resume a {
+    text-decoration: none;
+  }
+}

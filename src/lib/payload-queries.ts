@@ -326,6 +326,21 @@ export async function getAbout(): Promise<PayloadAbout> {
   return (await payload.findGlobal({ slug: "about", depth: 1 })) as PayloadAbout;
 }
 
+// The detailed résumé (/resume). Null if the global has no content yet, or
+// its tables don't exist on this database (migration not run), so the page
+// can fall back to a short résumé built from About.
+export type PayloadResume = import("@/payload-types").Resume;
+
+export async function getResume(): Promise<PayloadResume | null> {
+  try {
+    const payload = await getClient();
+    const doc = (await payload.findGlobal({ slug: "resume", depth: 0 })) as PayloadResume;
+    return doc.experience?.length || doc.education?.length ? doc : null;
+  } catch {
+    return null;
+  }
+}
+
 export function aboutPhotoUrls(about: PayloadAbout): string[] {
   return (about.photos ?? [])
     .map((item) => mediaUrl(item.image))

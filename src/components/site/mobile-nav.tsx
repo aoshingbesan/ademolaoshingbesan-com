@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { ArrowRight, ArrowUpRight, GitHubIcon, LinkedInIcon, MailIcon } from "@/components/site/icons";
+import { ArrowRight, GitHubIcon, LinkedInIcon, MailIcon } from "@/components/site/icons";
 import { setTheme, useTheme } from "@/components/site/theme-toggle";
 import type { ProjectSummary } from "@/lib/payload-queries";
 import { site } from "@/lib/site-data";
@@ -134,19 +134,21 @@ export function MobileNav({ email }: { projects?: ProjectSummary[]; email: strin
             </li>
           ))}
           <li className="mnav-item" style={stagger()}>
-            <a
-              href={site.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 rounded-2xl px-3.5 py-3.5 active:bg-ground"
+            <Link
+              href="/resume"
+              aria-current={pathname === "/resume" ? "page" : undefined}
+              className="flex items-center gap-3 rounded-2xl px-3.5 py-3.5 active:bg-ground aria-[current=page]:bg-ground"
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-[17px] font-medium leading-tight tracking-[-0.01em]">My résumé</span>
-                <span className="mt-0.5 block text-[13px] text-faint">Experience & skills · PDF</span>
+                <span className="mt-0.5 block text-[13px] text-faint">Experience, skills & tools</span>
               </span>
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-faint" />
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
+              {pathname === "/resume" ? (
+                <span className="label shrink-0 text-[10px] text-faint">Here</span>
+              ) : (
+                <ArrowRight className="h-4 w-4 shrink-0 text-faint" />
+              )}
+            </Link>
           </li>
         </ul>
 
