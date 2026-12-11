@@ -221,8 +221,8 @@ function Formatted({ data, sections }: { data: ResumeData; sections: Section[] }
                 </div>
                 <p className="mt-0.5 text-[14px] font-medium text-muted">{ed.degree}</p>
                 {ed.honours ? (
-                  <p className="mt-2.5 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-ground px-2.5 py-1.5 text-[13px]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-design" aria-hidden />
+                  <p className="mt-2.5 inline-flex items-baseline gap-2 rounded-lg bg-ground px-2.5 py-1.5 text-[13px]">
+                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 self-start rounded-full bg-design" aria-hidden />
                     {ed.honours}
                   </p>
                 ) : null}

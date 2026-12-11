@@ -32,7 +32,7 @@ export function ScrollButtons() {
     "grid h-11 w-11 max-[960px]:h-10 max-[960px]:w-10 place-items-center rounded-full bg-surface text-ink shadow-[0_6px_18px_-8px_rgb(0_0_0/0.35)] ring-1 ring-line transition-[opacity,transform] duration-300 ease-spring hover-fine:-translate-y-0.5";
 
   return (
-    <div className="fixed bottom-[108px] right-9 z-50 flex flex-col gap-2 max-[960px]:bottom-[72px] max-[960px]:right-5">
+    <div className="fixed bottom-[108px] right-9 z-50 flex flex-col gap-2 max-[960px]:hidden">
       <button
         type="button"
         onClick={() => go(0)}
