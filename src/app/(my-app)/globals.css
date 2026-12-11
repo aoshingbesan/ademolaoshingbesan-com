@@ -408,6 +408,7 @@ body {
   display: inline-flex;
   align-items: center;
   height: 32px;
+  max-width: calc(100% - 24px);
   padding: 0 7px;
   gap: 0;
   border-radius: 99px;
@@ -428,6 +429,7 @@ body {
   align-items: center;
   gap: 8px;
   max-width: 0;
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   opacity: 0;
@@ -463,6 +465,72 @@ body {
   }
   .pcard:is(:hover, :focus-visible) .pcard-arrow {
     animation: nudge-x 1s var(--glide) infinite;
+  }
+}
+
+/* Cursor label: replaces the mouse pointer over a card and says what
+   clicking does (Read case study / View website / Coming soon / Still
+   writing). Positioned from JS; mouse only. */
+.pcard-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  pointer-events: none;
+  display: none;
+}
+.pcard-cursor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px 0 16px;
+  border-radius: 99px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  background: var(--mode);
+  color: var(--on-mode);
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.18s var(--glide),
+    scale 0.4s var(--spring-chip);
+}
+.pcard-cursor-pill:is([data-kind="soon"], [data-kind="writing"]) {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+@keyframes pen-write {
+  0%, 100% { transform: rotate(0deg) translate(0, 0); }
+  30% { transform: rotate(-10deg) translate(-1px, 0); }
+  60% { transform: rotate(6deg) translate(1px, -1px); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .pcard {
+    cursor: none;
+  }
+  .pcard-cursor {
+    display: block;
+  }
+  .pcard:hover .pcard-cursor-pill {
+    opacity: 1;
+    scale: 1;
+  }
+  .pcard:hover .pcard-cursor-pill[data-kind="case"] svg {
+    animation: nudge-x 1s var(--glide) infinite;
+  }
+  .pcard:hover .pcard-cursor-pen {
+    animation: pen-write 0.9s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard-cursor-pill,
+  .pcard-cursor-pill svg {
+    transition: opacity 0.15s linear;
+    animation: none !important;
   }
 }
 
