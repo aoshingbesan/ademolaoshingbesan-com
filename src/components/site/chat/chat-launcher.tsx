@@ -1,16 +1,32 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { chatLabelFor, useChat } from "@/components/site/chat/chat-context";
 
 // The chat launcher: the chat's own character, a floating speech bubble with
 // a face, at the bottom-right. Hovering it (or focusing it) slides out the
-// page's prompt beside it. Desktop only; on phones the menu has the chat.
+// page's prompt beside it. On phones (no hover) it's smaller, and the prompt
+// pops out by itself for a few seconds on each page so it's clearly tappable.
 // Hidden while the chat is open.
 export function FloatingChatLauncher() {
   const { open, setOpen } = useChat();
-  const label = chatLabelFor(usePathname());
+  const pathname = usePathname();
+  const label = chatLabelFor(pathname);
+
+  // Hint once per page: shown on arrival, tucked away after a few seconds.
+  const [hintFor, setHintFor] = useState<string | null>(pathname);
+  const [seen, setSeen] = useState(pathname);
+  if (seen !== pathname) {
+    setSeen(pathname);
+    setHintFor(pathname);
+  }
+  useEffect(() => {
+    const t = setTimeout(() => setHintFor(null), 5200);
+    return () => clearTimeout(t);
+  }, [pathname]);
+  const hinting = hintFor === pathname;
 
   return (
     <button
@@ -18,13 +34,13 @@ export function FloatingChatLauncher() {
       onClick={() => setOpen(true)}
       aria-haspopup="dialog"
       aria-label={label}
-      className={`chat-float group pointer-events-none fixed bottom-7 right-7 z-50 flex items-center gap-3 transition-[opacity,transform] duration-300 ease-spring max-[960px]:hidden ${
+      className={`chat-float group pointer-events-none fixed bottom-7 right-7 z-50 flex items-center gap-3 transition-[opacity,transform] duration-300 ease-spring max-[960px]:z-30 max-[960px]:bottom-4 max-[960px]:right-4 max-[960px]:gap-2.5 ${hinting ? "is-hinting" : ""} ${
         open ? "translate-y-4 opacity-0" : "opacity-100"
       }`}
     >
       {/* Prompt, revealed on hover / focus */}
       <span className="chat-float-label relative rounded-[18px] p-px">
-        <span className="flex items-center gap-2.5 whitespace-nowrap rounded-[17px] bg-surface py-2 pl-3.5 pr-2 text-[13px] font-medium text-ink">
+        <span className="flex items-center gap-2.5 whitespace-nowrap rounded-[17px] bg-surface py-2 pl-3.5 pr-2 text-[13px] font-medium text-ink max-[960px]:gap-2 max-[960px]:py-1.5 max-[960px]:pl-3 max-[960px]:text-[12.5px]">
           {label}
           <span className="chat-float-arrow grid h-6 w-6 place-items-center rounded-full text-white" aria-hidden>
             <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
@@ -38,7 +54,7 @@ export function FloatingChatLauncher() {
 
       {/* The character */}
       <span className={`chat-float-buddy cursor-pointer ${open ? "" : "pointer-events-auto"}`} aria-hidden>
-        <ChatBuddy className="h-[60px] w-[67px]" />
+        <ChatBuddy className="h-[60px] w-[67px] max-[960px]:h-[44px] max-[960px]:w-[49px]" />
       </span>
     </button>
   );

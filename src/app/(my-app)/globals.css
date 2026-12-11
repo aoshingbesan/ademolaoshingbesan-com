@@ -1154,6 +1154,18 @@ body {
   opacity: 1;
   transform: none;
 }
+/* Touch: the prompt pops out on its own for a few seconds on each page. */
+@media not ((hover: hover) and (pointer: fine)) {
+  .chat-float.is-hinting .chat-float-label {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 1.5s;
+  }
+  .chat-float-buddy {
+    filter: drop-shadow(0 8px 10px rgb(24 24 27 / 0.22));
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   .chat-float:hover .chat-float-label {
     opacity: 1;
