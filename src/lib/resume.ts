@@ -89,8 +89,8 @@ function common(about: PayloadAbout) {
     updated: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
     contact: [
       { label: "Email", value: site.email, href: `mailto:${site.email}` },
-      { label: "Site", value: "ademolaoshingbesan.com", href: "https://ademolaoshingbesan.com" },
       { label: "LinkedIn", value: "in/ademola-oshingbesan", href: site.links.linkedin },
+      { label: "Site", value: "ademolaoshingbesan.com", href: "https://ademolaoshingbesan.com" },
       { label: "GitHub", value: `@${site.githubUsername}`, href: `https://github.com/${site.githubUsername}` },
     ],
     skills,
@@ -172,14 +172,20 @@ export function buildResume(resume: PayloadResume | null, about: PayloadAbout, p
 // Which sections the page will show, in order (also drives the side list).
 export function resumeSections(r: ResumeData) {
   return [
-    { id: "education", title: "Education", show: r.education.length > 0 },
-    { id: "experience", title: "Experience", show: r.experience.length > 0 },
-    { id: "projects", title: "Selected projects", show: r.projects.length > 0 },
-    { id: "leadership", title: "Leadership", show: r.leadership.length > 0 || Boolean(r.additionalLeadership) },
-    { id: "community", title: "Community & impact", show: r.community.length > 0 },
-    { id: "awards", title: "Awards & recognition", show: r.awards.length > 0 },
-    { id: "skills", title: "Skills & tools", show: true },
-    { id: "certifications", title: "Certifications", show: r.certifications.length > 0 },
+    // title: short, for the side list; heading: the section heading on the page.
+    { id: "education", title: "Education", heading: "Educational background", show: r.education.length > 0 },
+    { id: "experience", title: "Experience", heading: "Professional work experience", show: r.experience.length > 0 },
+    { id: "projects", title: "Selected projects", heading: "Selected projects", show: r.projects.length > 0 },
+    {
+      id: "leadership",
+      title: "Leadership",
+      heading: "Leadership and university engagement",
+      show: r.leadership.length > 0 || Boolean(r.additionalLeadership),
+    },
+    { id: "community", title: "Community & impact", heading: "Community engagement and social impact", show: r.community.length > 0 },
+    { id: "awards", title: "Awards & recognition", heading: "Awards, scholarships and recognition", show: r.awards.length > 0 },
+    { id: "skills", title: "Skills & tools", heading: "Skills and tools", show: true },
+    { id: "certifications", title: "Certifications", heading: "Certifications", show: r.certifications.length > 0 },
   ].filter((s) => s.show);
 }
 

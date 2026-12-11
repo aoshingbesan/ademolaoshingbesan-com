@@ -1266,6 +1266,63 @@ body {
 /* ------------------------------------------------------------------ */
 /* Résumé (/resume)                                                    */
 /* ------------------------------------------------------------------ */
+/* Small touches, all print-safe: a violet→green accent under each heading,
+   numbers and bullets in a soft violet, organisations in their lane colour. */
+.resume-accent {
+  background: linear-gradient(90deg, var(--design), var(--engineering));
+}
+.resume-num {
+  color: color-mix(in srgb, var(--design) 75%, var(--faint));
+}
+.resume-org {
+  color: var(--muted);
+}
+.resume-bullet {
+  color: var(--faint);
+}
+.resume-entry[data-tone="design"] .resume-org,
+.resume-entry[data-tone="design"] .resume-bullet {
+  color: var(--design);
+}
+.resume-entry[data-tone="engineering"] .resume-org,
+.resume-entry[data-tone="engineering"] .resume-bullet {
+  color: var(--engineering);
+}
+.resume-entry[data-tone="both"] .resume-org {
+  background: linear-gradient(90deg, var(--design), var(--engineering));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.resume-entry[data-tone="both"] .resume-bullet {
+  color: color-mix(in srgb, var(--design) 55%, var(--engineering));
+}
+/* Skills as quiet chips, tinted by lane. */
+.resume-chip {
+  border-color: var(--line);
+  color: var(--ink);
+}
+.resume-chip[data-tone="design"] {
+  border-color: color-mix(in srgb, var(--design) 30%, var(--line));
+  background: color-mix(in srgb, var(--design) 6%, transparent);
+}
+.resume-chip[data-tone="engineering"] {
+  border-color: color-mix(in srgb, var(--engineering) 30%, var(--line));
+  background: color-mix(in srgb, var(--engineering) 6%, transparent);
+}
+.resume-chip[data-tone="both"] {
+  border-color: color-mix(in srgb, var(--design) 18%, color-mix(in srgb, var(--engineering) 18%, var(--line)));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--design) 6%, transparent), color-mix(in srgb, var(--engineering) 6%, transparent));
+}
+.resume-skill-group {
+  break-inside: avoid;
+}
+/* Leadership / community roles: a dashed rule between entries. */
+.resume-list > .resume-entry + .resume-entry {
+  border-top: 1px dashed var(--line);
+  padding-top: 1.5rem;
+}
+
 .resume-timeline::before {
   content: "";
   position: absolute;
@@ -1280,6 +1337,11 @@ body {
 @media print {
   @page {
     margin: 14mm 15mm;
+  }
+  /* Gradient text can clip in PDF output, so print it as one solid colour. */
+  .resume-entry[data-tone="both"] .resume-org {
+    background: none;
+    color: var(--design);
   }
   :root,
   :root[data-theme="dark"] {
@@ -1296,6 +1358,11 @@ body {
   html,
   body {
     background: #fff !important;
+  }
+  /* Keep the colour accents in the PDF. */
+  .resume {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .side,
   .work-frame,
@@ -1320,8 +1387,7 @@ body {
     transform: none !important;
   }
   .resume-section {
-    padding-top: 18px;
-    padding-bottom: 18px;
+    padding-top: 22px;
   }
   /* Long entries may split between bullets, never inside one. */
   .resume li li,

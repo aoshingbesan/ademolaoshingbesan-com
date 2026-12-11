@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default async function ResumePage() {
   const [resume, about, projects] = await Promise.all([getResume(), getAbout(), getProjects()]);
   const data = buildResume(resume, about, projects);
-  const sections = resumeSections(data).map(({ id, title }) => ({ id, title }));
+  const sections = resumeSections(data).map(({ id, title, heading }) => ({ id, title, heading }));
 
   return (
     <>
