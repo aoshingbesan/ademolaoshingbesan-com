@@ -29,8 +29,8 @@ export default async function ResumeAside() {
       <Characters mode="watch" />
 
       <SideCard className="flex flex-col flex-[2.2_1_auto]! min-h-[300px] max-[960px]:min-h-0">
-        <p className="label mb-3 text-faint">On this page</p>
-        <ol className="space-y-1 text-[15px] [@media(max-height:760px)_and_(min-width:961px)]:space-y-0">
+        <p className="label mb-3 text-faint max-[960px]:hidden">On this page</p>
+        <ol className="space-y-1 text-[15px] max-[960px]:hidden [@media(max-height:760px)_and_(min-width:961px)]:space-y-0">
           {sections.map((s, i) => (
             <li key={s.id}>
               <a href={`#${s.id}`} className="group flex items-baseline gap-3 py-0.5">
@@ -41,7 +41,7 @@ export default async function ResumeAside() {
           ))}
         </ol>
 
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6 max-[960px]:pt-0">
           <PrintButton />
           <ul className="flex items-center gap-1 text-muted" aria-label="Contact">
             {[

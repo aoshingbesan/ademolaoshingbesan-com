@@ -2,7 +2,7 @@
 
 > What's left after the redesign, plus plans for SEO, analytics and a page-aware AI chat.
 > Companion to `REFERENCE_ANALYSIS.md` (design decisions). Tick items off as they're done.
-> Last updated: 10 Dec 2026 (redesign on a Vercel preview; chat front end committed).
+> Last updated: 12 Dec 2026 (chat front end, card cursor label, phone menu and résumé merged into `development` / PR #2).
 
 ---
 
@@ -10,8 +10,9 @@
 
 - The redesign is built, tested on desktop and mobile (390 px), committed on `development` and open as **PR #2** (`development` → `main`). **Not merged; the live site is still the old version.**
 - The PR #2 Vercel preview builds (fixed 10 Dec 2026 by adding `PAYLOAD_SECRET` to the Vercel project for Production and Preview). Previews are behind Vercel login.
-- The AI chat **front end** is committed on the `ai-chat-preview` branch (not in PR #2 yet). Answers are canned; there is no backend.
-- Two database migrations are **already applied to the live Neon database** (`add_lanes_and_case_fields`, `add_image_placement`). Both only add things, so the live site, still on the old code, keeps working.
+- On 12 Dec 2026 `ai-chat-preview` was merged into `development`, so **PR #2 now includes** the AI chat front end, the project-card cursor label, the redesigned phone menu and the `/resume` page. Chat answers are still canned; there is no backend.
+- A third migration, `add_resume_global` (the Résumé global in Payload), is **applied to the live Neon database** and seeded from the résumé text. It only adds tables.
+- The first two database migrations are **already applied to the live Neon database** (`add_lanes_and_case_fields`, `add_image_placement`). Both only add things, so the live site, still on the old code, keeps working.
 - Development-only placeholder designs show in the Show view (see `src/lib/case-study.ts`, "DEVELOPMENT ONLY"). They never appear in production builds.
 
 ---
@@ -27,9 +28,9 @@
 - [x] Commit the redesign.
 - [x] Open a pull request `development` → `main` (PR #2); Vercel preview build passing.
 - [ ] Check the Vercel preview on desktop and a real phone.
-- [ ] Decide whether the chat front end (`ai-chat-preview`) joins PR #2 before launch, or waits for the real backend.
+- [x] Chat front end joins PR #2 (merged into `development` 12 Dec 2026). It shows a "Preview" tag until the backend exists.
 - [ ] Merge and deploy. The live database already has the new fields, so no migration is needed at deploy time.
-- [ ] After deploy, spot-check the Payload admin at `/admin` (new fields: Lane, Brand colour, Cover video/shape, TL;DR, Stats, Placement).
+- [ ] After deploy, spot-check the Payload admin at `/admin` (new fields: Lane, Brand colour, Cover video/shape, TL;DR, Stats, Placement; new **Résumé** global).
 
 ---
 
@@ -40,7 +41,8 @@
 - [ ] **Lanes on About**: set Lane on each Experience row and Skill (the dots currently rely on guesses from the titles).
 - [ ] **Years**: Design Lever Inc and Unda Studio say just "Present"; add start years.
 - [ ] **Experiments**: six still read "Experiment One… to fill in".
-- [ ] **Files to drop into `public/`**: `resume.pdf`, `icons/clay.svg`, `icons/granola.svg`, `icons/arsenal.png`.
+- [ ] **Files to drop into `public/`**: `icons/clay.svg`, `icons/granola.svg`, `icons/arsenal.png`. (`resume.pdf` is no longer needed: `/resume` has "Save as PDF".)
+- [ ] **Résumé (Payload → Résumé)**: confirm the Unda Studio title ("Founder & Designer Engineer" vs "Design Engineer"); add links for MedGuard, LadX and DropHog (their buttons stay hidden until set); add Design Lever Inc and any other roles you want listed.
 - [ ] Fix the typo in the project title "Designing **there** first website" → "their".
 
 ---
@@ -57,7 +59,11 @@
 ## 4. Polish
 
 - [ ] **Contact on every page.** Since the footer was removed, About, Playground and case studies have no contact link on desktop. Add a small "Say hi" (email + LinkedIn) to their left cards.
-- [ ] **Résumé link** next to the contact icons (once `public/resume.pdf` exists).
+- [x] **Résumé**: `/resume` page (12 Dec 2026), editable in Payload (Résumé global with tabs: Intro, Education, Experience, Projects, Leadership & community, Awards & certifications). Headings on top, Formatted / JSON views, "Save as PDF" with print styles. Linked from Home ("See my Résumé"), About ("Full résumé") and the phone menu.
+- [x] **Project-card cursor label** (11 Dec 2026): a frosted capsule follows the cursor over cards: "Read case study", "View website", "Coming soon", "Still writing" (from the project's status and link).
+- [x] **Phone menu** redesigned (11 Dec 2026): theme switch + Menu button; Work, About me, Playground, My résumé, then Get in touch. Lane tabs moved onto Home under "All work".
+- [x] **Phone layout pass** (12 Dec 2026, 375 px): no sideways overflow on any page. Scroll ↑/↓ buttons hidden on phones (they covered text); the résumé's "On this page" list is hidden on phones so the content starts sooner.
+- [x] **Reduced-motion check** (12 Dec 2026): with `prefers-reduced-motion`, no animation keeps running on any page, nothing stays hidden, and the chat's auto-scroll is instant.
 - [ ] **Styled 404 page** in the site's look (characters looking lost would fit).
 - [ ] **Accessibility pass**: keyboard-only walkthrough (nav tabs, characters, Tell / Show, design viewer, testimonials), screen-reader labels, focus rings in both themes.
 - [ ] Remove the dev placeholder designs once every case study has real Show content (or keep them; they're dev-only).
@@ -70,7 +76,7 @@
 The good news: every page is already server-rendered, so search engines see the real content. What's missing is the metadata and signals around it.
 
 **Technical basics**
-- [ ] `src/app/sitemap.ts`: list `/`, `/about`, `/playground` and every `/projects/<slug>` from Payload (with `lastModified` from `updatedAt`).
+- [ ] `src/app/sitemap.ts`: list `/`, `/about`, `/playground`, `/resume` and every `/projects/<slug>` from Payload (with `lastModified` from `updatedAt`).
 - [ ] `src/app/robots.ts`: allow everything except `/admin` and `/api`; point to the sitemap.
 - [ ] Canonical URLs on each page (`alternates.canonical`), and make `?lane=` / `?view=show` variants canonicalise to the base page.
 - [ ] Per-page `<title>` + description: Home (positioning line), About (story summary), each case study (title + TL;DR, which is mostly done), Playground.
@@ -157,7 +163,7 @@ Settings to use: low `effort` for chat (fast, concise), streaming, and the serve
 
 ### Front end — done (10 Dec 2026, branch `ai-chat-preview`)
 - [x] Floating chat character, bottom-right on desktop; a page-tailored label slides out on hover ("Ask about my work" / "this case study" / "more about me" / "the playground"). Scroll ↑ / ↓ buttons stack above it; the theme switch moved top-right.
-- [x] Chat panel (desktop card; bottom sheet on phones, opened from the menu) with page-aware suggested questions and mock streamed answers, marked "Preview".
+- [x] Chat panel (desktop card; bottom sheet on phones) with page-aware suggested questions and mock streamed answers, marked "Preview". On phones the chat character also sits bottom-right, and its label shows briefly on each new page. On `/resume` the label reads "Ask about my experience".
 - [ ] Wire it to the real route below, then remove the mock answers and the Preview tag.
 
 ### Decisions
