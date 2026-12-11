@@ -79,6 +79,9 @@ function Mark({ tool }: { tool: Tool }) {
   return <span className="text-[11px] font-semibold tracking-tight text-ink">{tool.letters}</span>;
 }
 
+// Plain names, for the résumé.
+export const TOOL_NAMES = TOOLS.map((t) => t.title);
+
 export function ToolLogos() {
   return (
     <ul className="grid grid-cols-10 gap-1">

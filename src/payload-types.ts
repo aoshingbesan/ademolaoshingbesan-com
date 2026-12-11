@@ -96,10 +96,12 @@ export interface Config {
   globals: {
     home: Home;
     about: About;
+    resume: Resume;
   };
   globalsSelect: {
     home: HomeSelect<false> | HomeSelect<true>;
     about: AboutSelect<false> | AboutSelect<true>;
+    resume: ResumeSelect<false> | ResumeSelect<true>;
   };
   locale: null;
   widgets: {
@@ -892,6 +894,190 @@ export interface About {
   createdAt?: string | null;
 }
 /**
+ * The detailed résumé at /resume. Skills and tools come from About.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resume".
+ */
+export interface Resume {
+  id: number;
+  title?: string | null;
+  /**
+   * A short paragraph under your name. Optional.
+   */
+  summary?: string | null;
+  education?:
+    | {
+        institution: string;
+        degree: string;
+        /**
+         * e.g. January 2023 – July 2026
+         */
+        period?: string | null;
+        /**
+         * e.g. First Class Honors (4.75/5.0) | Top Graduating Student
+         */
+        honours?: string | null;
+        courseGroups?:
+          | {
+              /**
+               * e.g. Software Engineering and Computer Science
+               */
+              title: string;
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Most recent first.
+   */
+  experience?:
+    | {
+        role: string;
+        organisation: string;
+        /**
+         * e.g. Kigali, Rwanda
+         */
+        location?: string | null;
+        /**
+         * e.g. July 2024 – Present
+         */
+        period?: string | null;
+        /**
+         * Optional one line about the organisation, shown in grey under the role.
+         */
+        blurb?: string | null;
+        /**
+         * Colours the dot. Leave empty to guess from the role.
+         */
+        lane?: ('design' | 'engineering' | 'both') | null;
+        /**
+         * What you did and the result. One point per row.
+         */
+        highlights?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  projects?:
+    | {
+        /**
+         * e.g. MedGuard
+         */
+        title: string;
+        /**
+         * e.g. Civic Technology for Healthcare
+         */
+        subtitle?: string | null;
+        description?: string | null;
+        /**
+         * e.g. Case study, Project, Live site
+         */
+        linkLabel?: string | null;
+        /**
+         * A full URL, or a page on this site like /projects/medguard
+         */
+        link?: string | null;
+        /**
+         * Colours the dot. Leave empty to guess from the role.
+         */
+        lane?: ('design' | 'engineering' | 'both') | null;
+        id?: string | null;
+      }[]
+    | null;
+  leadership?:
+    | {
+        role: string;
+        organisation: string;
+        /**
+         * e.g. Kigali, Rwanda
+         */
+        location?: string | null;
+        /**
+         * e.g. July 2024 – Present
+         */
+        period?: string | null;
+        /**
+         * Optional one line about the organisation, shown in grey under the role.
+         */
+        blurb?: string | null;
+        /**
+         * Colours the dot. Leave empty to guess from the role.
+         */
+        lane?: ('design' | 'engineering' | 'both') | null;
+        /**
+         * What you did and the result. One point per row.
+         */
+        highlights?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * One line, comma separated.
+   */
+  additionalLeadership?: string | null;
+  community?:
+    | {
+        role: string;
+        organisation: string;
+        /**
+         * e.g. Kigali, Rwanda
+         */
+        location?: string | null;
+        /**
+         * e.g. July 2024 – Present
+         */
+        period?: string | null;
+        /**
+         * Optional one line about the organisation, shown in grey under the role.
+         */
+        blurb?: string | null;
+        /**
+         * Colours the dot. Leave empty to guess from the role.
+         */
+        lane?: ('design' | 'engineering' | 'both') | null;
+        /**
+         * What you did and the result. One point per row.
+         */
+        highlights?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  awards?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  certifications?:
+    | {
+        title: string;
+        issuer?: string | null;
+        date?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home_select".
  */
@@ -987,6 +1173,110 @@ export interface AboutSelect<T extends boolean = true> {
     | {
         skill?: T;
         lane?: T;
+        id?: T;
+      };
+  certifications?:
+    | T
+    | {
+        title?: T;
+        issuer?: T;
+        date?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resume_select".
+ */
+export interface ResumeSelect<T extends boolean = true> {
+  title?: T;
+  summary?: T;
+  education?:
+    | T
+    | {
+        institution?: T;
+        degree?: T;
+        period?: T;
+        honours?: T;
+        courseGroups?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  experience?:
+    | T
+    | {
+        role?: T;
+        organisation?: T;
+        location?: T;
+        period?: T;
+        blurb?: T;
+        lane?: T;
+        highlights?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  projects?:
+    | T
+    | {
+        title?: T;
+        subtitle?: T;
+        description?: T;
+        linkLabel?: T;
+        link?: T;
+        lane?: T;
+        id?: T;
+      };
+  leadership?:
+    | T
+    | {
+        role?: T;
+        organisation?: T;
+        location?: T;
+        period?: T;
+        blurb?: T;
+        lane?: T;
+        highlights?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  additionalLeadership?: T;
+  community?:
+    | T
+    | {
+        role?: T;
+        organisation?: T;
+        location?: T;
+        period?: T;
+        blurb?: T;
+        lane?: T;
+        highlights?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  awards?:
+    | T
+    | {
+        text?: T;
         id?: T;
       };
   certifications?:

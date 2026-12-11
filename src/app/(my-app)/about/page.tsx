@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import Link from "next/link";
+
 import { ArrowUpRight } from "@/components/site/icons";
 import { LaneDot } from "@/components/site/identity";
 import { PhotoCarousel } from "@/components/site/photo-carousel";
@@ -19,11 +21,18 @@ function Kicker({ children }: { children: React.ReactNode }) {
   return <p className="label mb-2 text-faint">{children}</p>;
 }
 
-function SectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
-  return (
-    <h2 id={id} className="mb-3 text-[20px] font-medium tracking-[-0.01em]">
+function SectionTitle({ id, children, action }: { id: string; children: React.ReactNode; action?: React.ReactNode }) {
+  const title = (
+    <h2 id={id} className={`${action ? "" : "mb-3 "}text-[20px] font-medium tracking-[-0.01em]`}>
       {children}
     </h2>
+  );
+  if (!action) return title;
+  return (
+    <div className="mb-3 flex items-baseline justify-between gap-4">
+      {title}
+      {action}
+    </div>
   );
 }
 
@@ -90,7 +99,22 @@ export default async function AboutPage() {
       {experience.length ? (
         <section data-reveal="soft" aria-labelledby="exp-heading">
           <Kicker>Work</Kicker>
-          <SectionTitle id="exp-heading">Experience</SectionTitle>
+          <SectionTitle
+            id="exp-heading"
+            action={
+              <Link
+                href="/resume"
+                className="group label inline-flex shrink-0 items-center gap-2 rounded-full bg-ground py-1 pl-3 pr-1 text-[12px] text-ink transition-colors hover:bg-line"
+              >
+                Full résumé
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-ink text-on-ink">
+                  <ArrowUpRight className="h-3 w-3 transition-transform duration-300 ease-spring group-hover-fine:-translate-y-px group-hover-fine:translate-x-px" />
+                </span>
+              </Link>
+            }
+          >
+            Experience
+          </SectionTitle>
           <ul className="divide-y divide-line border-y border-line">
             {experience.map((job) => (
               <li

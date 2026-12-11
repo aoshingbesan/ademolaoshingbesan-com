@@ -46,7 +46,7 @@ export function JustifiedGalleryView({
 
   return (
     <section aria-labelledby="pg-heading">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 min-[961px]:pr-12">
         <h2 id="pg-heading" className="font-medium">
           Playground
         </h2>

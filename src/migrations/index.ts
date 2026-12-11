@@ -19,6 +19,7 @@ import * as migration_20261011_191725_add_home_also_building from './20261011_19
 import * as migration_20261012_004915_add_project_cta_fields from './20261012_004915_add_project_cta_fields';
 import * as migration_20261202_223500_add_lanes_and_case_fields from './20261202_223500_add_lanes_and_case_fields';
 import * as migration_20261208_211639_add_image_placement from './20261208_211639_add_image_placement';
+import * as migration_20261211_224746_add_resume_global from './20261211_224746_add_resume_global';
 
 export const migrations = [
   {
@@ -124,6 +125,11 @@ export const migrations = [
   {
     up: migration_20261208_211639_add_image_placement.up,
     down: migration_20261208_211639_add_image_placement.down,
-    name: '20261208_211639_add_image_placement'
+    name: '20261208_211639_add_image_placement',
+  },
+  {
+    up: migration_20261211_224746_add_resume_global.up,
+    down: migration_20261211_224746_add_resume_global.down,
+    name: '20261211_224746_add_resume_global'
   },
 ];

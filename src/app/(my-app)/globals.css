@@ -408,6 +408,7 @@ body {
   display: inline-flex;
   align-items: center;
   height: 32px;
+  max-width: calc(100% - 24px);
   padding: 0 7px;
   gap: 0;
   border-radius: 99px;
@@ -428,6 +429,7 @@ body {
   align-items: center;
   gap: 8px;
   max-width: 0;
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   opacity: 0;
@@ -463,6 +465,117 @@ body {
   }
   .pcard:is(:hover, :focus-visible) .pcard-arrow {
     animation: nudge-x 1s var(--glide) infinite;
+  }
+}
+
+/* Cursor label: replaces the mouse pointer over a card and says what
+   clicking does (Read case study / View website / Coming soon / Still
+   writing). Positioned from JS; mouse only. */
+.pcard-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  pointer-events: none;
+  display: none;
+}
+.pcard-cursor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  padding: 0 6px 0 14px;
+  border-radius: 99px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 74%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--surface) 60%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent),
+    0 14px 30px -14px rgb(0 0 0 / 0.55);
+  opacity: 0;
+  scale: 0.55;
+  filter: blur(4px);
+  transition:
+    opacity 0.2s var(--glide),
+    scale 0.45s var(--spring-chip),
+    filter 0.3s var(--glide);
+}
+/* The lane-coloured square marker. */
+.pcard-cursor-mark {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--mode);
+  transition: transform 0.5s var(--spring-chip);
+}
+/* Icon in a small lane-coloured disc at the end. */
+.pcard-cursor-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 99px;
+  background: var(--mode);
+  color: var(--on-mode);
+}
+/* Not ready yet: hollow marker that breathes, quiet grey disc. */
+.pcard-cursor-pill:is([data-kind="soon"], [data-kind="writing"]) .pcard-cursor-mark {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--mode);
+}
+.pcard-cursor-pill:is([data-kind="soon"], [data-kind="writing"]) .pcard-cursor-icon {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--muted);
+}
+@keyframes pen-write {
+  0%, 100% { transform: rotate(0deg) translate(0, 0); }
+  30% { transform: rotate(-10deg) translate(-1px, 0); }
+  60% { transform: rotate(6deg) translate(1px, -1px); }
+}
+@keyframes mark-breathe {
+  0%, 100% { transform: rotate(45deg) scale(1); opacity: 1; }
+  50% { transform: rotate(45deg) scale(0.7); opacity: 0.55; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .pcard {
+    cursor: none;
+  }
+  .pcard-cursor {
+    display: block;
+  }
+  .pcard:hover .pcard-cursor-pill {
+    opacity: 1;
+    scale: 1;
+    filter: none;
+  }
+  /* Ready: the square turns to a diamond as it arrives. */
+  .pcard:hover .pcard-cursor-pill:is([data-kind="case"], [data-kind="site"]) .pcard-cursor-mark {
+    transform: rotate(45deg);
+  }
+  .pcard:hover .pcard-cursor-pill:is([data-kind="soon"], [data-kind="writing"]) .pcard-cursor-mark {
+    animation: mark-breathe 1.6s ease-in-out infinite;
+  }
+  .pcard:hover .pcard-cursor-pill[data-kind="case"] .pcard-cursor-icon svg {
+    animation: nudge-x 1s var(--glide) infinite;
+  }
+  .pcard:hover .pcard-cursor-pen {
+    animation: pen-write 0.9s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard-cursor-pill,
+  .pcard-cursor-pill * {
+    transition: opacity 0.15s linear !important;
+    animation: none !important;
+    filter: none !important;
   }
 }
 
@@ -970,5 +1083,322 @@ body {
   }
   .chars[data-count="2"][data-active="engineering"] .char[data-lane="engineering"] {
     translate: -60px 0;
+  }
+}
+
+/* The chat character: blinks every few seconds, typing dots bounce. */
+.chat-buddy-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: buddy-blink 4.6s infinite;
+}
+@keyframes buddy-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+.chat-buddy-dots circle {
+  animation: buddy-dot 1.4s ease-in-out infinite;
+}
+.chat-buddy-dots circle:nth-child(2) { animation-delay: 0.15s; }
+.chat-buddy-dots circle:nth-child(3) { animation-delay: 0.3s; }
+@keyframes buddy-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.85; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+
+/* Chat launcher: the floating chat-bubble character */
+.chat-float-buddy {
+  display: block;
+  filter: drop-shadow(0 10px 14px rgb(24 24 27 / 0.22));
+  animation:
+    buddy-arrive 0.7s var(--spring) 0.9s backwards,
+    buddy-float 3.4s ease-in-out 1.6s infinite;
+  transition: transform 0.35s var(--spring);
+}
+@keyframes buddy-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.6);
+  }
+}
+@keyframes buddy-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.chat-buddy-pupils {
+  transition: transform 0.3s var(--spring);
+}
+
+/* The prompt: hidden until the character is hovered or focused. */
+.chat-float-label {
+  background: linear-gradient(120deg, var(--design), var(--engineering));
+  box-shadow: 0 10px 26px -12px rgb(0 0 0 / 0.45);
+  opacity: 0;
+  transform: translateX(14px) scale(0.92);
+  transform-origin: 100% 50%;
+  pointer-events: none;
+  transition:
+    opacity 0.2s var(--glide),
+    transform 0.4s var(--spring);
+}
+.chat-float-tail {
+  background: var(--surface);
+  border-top: 1px solid var(--engineering);
+  border-right: 1px solid var(--engineering);
+}
+.chat-float-arrow {
+  background: linear-gradient(135deg, var(--design), var(--engineering));
+  transition: transform 0.35s var(--spring);
+}
+.chat-float:focus-visible .chat-float-label {
+  opacity: 1;
+  transform: none;
+}
+/* Touch: the prompt pops out on its own for a few seconds on each page. */
+@media not ((hover: hover) and (pointer: fine)) {
+  .chat-float.is-hinting .chat-float-label {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 1.5s;
+  }
+  .chat-float-buddy {
+    filter: drop-shadow(0 8px 10px rgb(24 24 27 / 0.22));
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .chat-float:hover .chat-float-label {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .chat-float:hover .chat-float-buddy {
+    animation: none;
+    transform: translateY(-3px) scale(1.07) rotate(-4deg);
+  }
+  /* Glance toward the prompt. */
+  .chat-float:hover .chat-buddy-pupils {
+    transform: translate(-3px, -1px);
+  }
+  .chat-float:hover .chat-buddy-dots circle {
+    animation-duration: 0.7s;
+  }
+  .chat-float:hover .chat-float-arrow {
+    transform: translateX(2px);
+  }
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Mobile nav (components/site/mobile-nav.tsx), ≤960px                 */
+/* ------------------------------------------------------------------ */
+.mnav-bar {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent),
+    0 10px 28px -14px rgb(0 0 0 / 0.35);
+}
+/* Two lines that cross into an X. */
+.mnav-burger {
+  position: relative;
+  width: 14px;
+  height: 10px;
+}
+.mnav-burger > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.75px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 0.4s var(--spring-chip),
+    top 0.4s var(--spring-chip);
+}
+.mnav-burger > span:first-child { top: 1.5px; }
+.mnav-burger > span:last-child { top: 6.75px; }
+.mnav-burger.is-open > span:first-child { top: 4.1px; transform: rotate(45deg); }
+.mnav-burger.is-open > span:last-child { top: 4.1px; transform: rotate(-45deg); }
+
+/* The menu drops from the bar; its rows follow one after another. */
+.mnav-sheet {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent),
+    0 24px 60px -24px rgb(0 0 0 / 0.45);
+  transform-origin: top center;
+  opacity: 0;
+  transform: translateY(-10px) scale(0.97);
+  pointer-events: none;
+  transition:
+    opacity 0.2s var(--glide),
+    transform 0.45s var(--spring-chip);
+}
+.mnav-sheet.is-open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.mnav-item {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.25s var(--glide),
+    transform 0.45s var(--spring-chip);
+}
+.mnav-sheet.is-open .mnav-item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i, 0) * 28ms + 40ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mnav-sheet,
+  .mnav-item {
+    transition: opacity 0.15s linear !important;
+    transform: none !important;
+  }
+  .mnav-burger > span {
+    transition: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Résumé (/resume)                                                    */
+/* ------------------------------------------------------------------ */
+/* Small touches, all print-safe: a violet→green accent under each heading,
+   numbers and bullets in a soft violet, organisations in their lane colour. */
+.resume-accent {
+  background: linear-gradient(90deg, var(--design), var(--engineering));
+}
+.resume-num {
+  color: color-mix(in srgb, var(--design) 75%, var(--faint));
+}
+.resume-org {
+  color: var(--muted);
+}
+.resume-bullet {
+  color: var(--faint);
+}
+.resume-entry[data-tone="design"] .resume-org,
+.resume-entry[data-tone="design"] .resume-bullet {
+  color: var(--design);
+}
+.resume-entry[data-tone="engineering"] .resume-org,
+.resume-entry[data-tone="engineering"] .resume-bullet {
+  color: var(--engineering);
+}
+.resume-entry[data-tone="both"] .resume-org {
+  background: linear-gradient(90deg, var(--design), var(--engineering));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.resume-entry[data-tone="both"] .resume-bullet {
+  color: color-mix(in srgb, var(--design) 55%, var(--engineering));
+}
+/* Skills as quiet chips, tinted by lane. */
+.resume-chip {
+  border-color: var(--line);
+  color: var(--ink);
+}
+.resume-chip[data-tone="design"] {
+  border-color: color-mix(in srgb, var(--design) 30%, var(--line));
+  background: color-mix(in srgb, var(--design) 6%, transparent);
+}
+.resume-chip[data-tone="engineering"] {
+  border-color: color-mix(in srgb, var(--engineering) 30%, var(--line));
+  background: color-mix(in srgb, var(--engineering) 6%, transparent);
+}
+.resume-chip[data-tone="both"] {
+  border-color: color-mix(in srgb, var(--design) 18%, color-mix(in srgb, var(--engineering) 18%, var(--line)));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--design) 6%, transparent), color-mix(in srgb, var(--engineering) 6%, transparent));
+}
+.resume-skill-group {
+  break-inside: avoid;
+}
+/* Leadership / community roles: a dashed rule between entries. */
+.resume-list > .resume-entry + .resume-entry {
+  border-top: 1px dashed var(--line);
+  padding-top: 1.5rem;
+}
+
+.resume-timeline::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  bottom: 12px;
+  width: 1px;
+  background: var(--line);
+}
+
+/* Save as PDF: just the document, light, one column. */
+@media print {
+  @page {
+    margin: 14mm 15mm;
+  }
+  /* Gradient text can clip in PDF output, so print it as one solid colour. */
+  .resume-entry[data-tone="both"] .resume-org {
+    background: none;
+    color: var(--design);
+  }
+  :root,
+  :root[data-theme="dark"] {
+    --ground: #f2f2f4;
+    --surface: #ffffff;
+    --ink: #18181b;
+    --muted: rgb(24 24 27 / 0.72);
+    --faint: rgb(24 24 27 / 0.55);
+    --line: rgb(24 24 27 / 0.12);
+    --design: #6d3fe6;
+    --engineering: #0a7f57;
+    color-scheme: light;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  /* Keep the colour accents in the PDF. */
+  .resume {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .side,
+  .work-frame,
+  .fixed {
+    display: none !important;
+  }
+  .app {
+    display: block;
+    padding: 0;
+    min-height: 0;
+  }
+  .work {
+    padding: 0;
+    border-radius: 0;
+    background: #fff;
+    animation: none !important;
+  }
+  .anim-enter,
+  .anim-rise {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .resume-section {
+    padding-top: 22px;
+  }
+  /* Long entries may split between bullets, never inside one. */
+  .resume li li,
+  .resume-code,
+  .resume-section h2 {
+    break-inside: avoid;
+  }
+  .resume h3 {
+    break-after: avoid;
+  }
+  .resume a {
+    text-decoration: none;
   }
 }

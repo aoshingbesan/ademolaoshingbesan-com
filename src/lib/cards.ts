@@ -1,5 +1,6 @@
-import type { ProjectCardData } from "@/components/site/project-card";
+import type { CardCursor, ProjectCardData } from "@/components/site/project-card";
 import {
+  hasCaseStudy,
   projectCoverImageUrl,
   projectCoverVideoUrl,
   projectHref,
@@ -13,6 +14,23 @@ const ASPECTS = new Set(["3/2", "4/3", "5/4", "1/1", "4/5", "16/10"]);
 // (4/3): taller/shorter in one column, shorter/taller in the other, so the two
 // columns stagger like a gallery instead of lining up row by row.
 const RHYTHM = ["5/4", "3/2", "3/2", "5/4", "1/1", "16/10"];
+
+// What the hover cursor on a card says, from what the project actually is.
+function cursorFor(project: PayloadProject, href: string | null): CardCursor {
+  if (project.wip) {
+    return hasCaseStudy(project)
+      ? { kind: "writing", label: "Still writing" }
+      : { kind: "soon", label: "Coming soon" };
+  }
+  if (!href) return { kind: "soon", label: "Coming soon" };
+  if (href.startsWith("/")) {
+    return { kind: "case", label: hasCaseStudy(project) ? "Read case study" : "View project" };
+  }
+  // A custom card label (e.g. "View on Dribbble") wins, except the generic
+  // "View live site", which reads as "View website" here.
+  const custom = project.ctaLabel?.trim();
+  return { kind: "site", label: custom && !/live site|website/i.test(custom) ? custom : "View website" };
+}
 
 // Server-side: turn a Payload project into the plain, serialisable shape the
 // client card needs.
@@ -36,5 +54,6 @@ export function toCardData(project: PayloadProject, index = 0): ProjectCardData 
     href,
     external: Boolean(href && /^https?:\/\//.test(href)),
     wip: Boolean(project.wip),
+    cursor: cursorFor(project, href),
   };
 }

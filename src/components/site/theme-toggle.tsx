@@ -42,7 +42,7 @@ export function ThemeToggle() {
       }}
       aria-label={`Switch to ${next} mode`}
       title={`Switch to ${next} mode`}
-      className="fixed bottom-9 right-9 z-50 grid h-11 w-11 place-items-center rounded-full bg-surface text-ink shadow-[0_6px_18px_-8px_rgb(0_0_0/0.35)] ring-1 ring-line transition-transform duration-300 ease-spring hover-fine:-translate-y-0.5 max-[960px]:hidden"
+      className="fixed right-9 top-9 z-50 grid h-10 w-10 place-items-center rounded-full bg-surface text-ink shadow-[0_6px_18px_-8px_rgb(0_0_0/0.35)] ring-1 ring-line transition-transform duration-300 ease-spring hover-fine:-translate-y-0.5 max-[960px]:hidden"
     >
       {theme === "dark" ? (
         // Sun

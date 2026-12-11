@@ -2,7 +2,12 @@ import { Suspense } from "react";
 
 import { Characters, HomeCharacters } from "@/components/site/characters";
 import { HomeName } from "@/components/site/home-name";
-import { CornerArrow, GitHubIcon, LinkedInIcon, MailIcon } from "@/components/site/icons";
+import {
+  CornerArrow,
+  GitHubIcon,
+  LinkedInIcon,
+  MailIcon,
+} from "@/components/site/icons";
 import { NameBlock, SideBody, SideCard } from "@/components/site/identity";
 import { KeywordBio } from "@/components/site/keyword-bio";
 import { PillLink } from "@/components/site/pill-link";
@@ -31,9 +36,7 @@ export default async function HomeAside() {
 
   return (
     <SideBody>
-      <Suspense
-        fallback={<NameBlock compact title={site.name} />}
-      >
+      <Suspense fallback={<NameBlock compact title={site.name} />}>
         <HomeName name={site.name} />
       </Suspense>
 
@@ -54,56 +57,54 @@ export default async function HomeAside() {
         ) : null}
 
         {/* Links + contact, centred in the space between the bio and the roles. */}
-        <div className="flex flex-1 flex-col justify-center py-6">
-          <div className="space-y-2 text-[15px] leading-6">
+        <div className="flex flex-1 flex-col justify-center py-5 [@media(max-height:760px)_and_(min-width:961px)]:py-2">
+          <div className="space-y-2 text-[15px] leading-6 [@media(max-height:760px)_and_(min-width:961px)]:space-y-1">
             <p>
               Check out my <PillLink href="/playground">Playground</PillLink>
             </p>
             <p>
               Learn more <PillLink href="/about">About me</PillLink>
             </p>
-            <p>Or say hi below!</p>
+            <p>
+              See my{" "}
+<PillLink href="/resume">Résumé</PillLink>
+            </p>
+            {/* Or say hi: small plain icons on the same line. */}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>Or say hi</span>
+              <ul className="flex items-center gap-0.5 text-muted" aria-label="Contact">
+                {[
+                  {
+                    label: "Email",
+                    href: `mailto:${site.email}`,
+                    icon: <MailIcon className="h-[18px] w-[18px]" />,
+                  },
+                  {
+                    label: "LinkedIn",
+                    href: site.links.linkedin,
+                    icon: <LinkedInIcon className="h-[17px] w-[17px]" />,
+                  },
+                  {
+                    label: "GitHub",
+                    href: `https://github.com/${site.githubUsername}`,
+                    icon: <GitHubIcon className="h-[17px] w-[17px]" />,
+                  },
+                ].map((c) => (
+                  <li key={c.label}>
+                    <a
+                      href={c.href}
+                      aria-label={c.label}
+                      target={c.href.startsWith("mailto:") ? undefined : "_blank"}
+                      rel={c.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                      className="grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-ground hover:text-ink"
+                    >
+                      {c.icon}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-
-          {/* Contact: small plain icons, right under the bio. */}
-          <ul
-            className="mt-4 flex items-center gap-1 text-muted"
-            aria-label="Contact"
-          >
-            {[
-              {
-                label: "Email",
-                href: `mailto:${site.email}`,
-                icon: <MailIcon className="h-[18px] w-[18px]" />,
-              },
-              {
-                label: "LinkedIn",
-                href: site.links.linkedin,
-                icon: <LinkedInIcon className="h-[17px] w-[17px]" />,
-              },
-              {
-                label: "GitHub",
-                href: `https://github.com/${site.githubUsername}`,
-                icon: <GitHubIcon className="h-[17px] w-[17px]" />,
-              },
-            ].map((c) => (
-              <li key={c.label}>
-                <a
-                  href={c.href}
-                  aria-label={c.label}
-                  target={c.href.startsWith("mailto:") ? undefined : "_blank"}
-                  rel={
-                    c.href.startsWith("mailto:")
-                      ? undefined
-                      : "noopener noreferrer"
-                  }
-                  className="grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-ground hover:text-ink"
-                >
-                  {c.icon}
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
 
         {/* Latest roles, no heading: current first, then the most recent past ones. */}

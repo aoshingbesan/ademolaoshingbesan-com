@@ -14,6 +14,7 @@ import { Experiments } from "./collections/Experiments";
 import { Visuals } from "./collections/Visuals";
 import { Home } from "./globals/Home";
 import { About } from "./globals/About";
+import { Resume } from "./globals/Resume";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -26,7 +27,7 @@ export default buildConfig({
     },
   },
   collections: [Users, Media, Projects, Experiments, Visuals],
-  globals: [Home, About],
+  globals: [Home, About, Resume],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {

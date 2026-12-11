@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, ViewTransition } from "react";
 
-import { ArrowRight, LockIcon, laneIcon } from "@/components/site/icons";
+import { ArrowRight, ArrowUpRight, LockIcon, PenIcon, laneIcon } from "@/components/site/icons";
 import type { Lane } from "@/lib/lanes";
 
 // A project on its brand-colour mat. At rest you see only the work and a
@@ -12,6 +12,12 @@ import type { Lane } from "@/lib/lanes";
 // the caption rises into the gap and the chip springs open to show
 // title │ ROLE →. Touch devices just show the caption under the card.
 // See REFERENCE_ANALYSIS.md §5.4.
+
+// The label that follows the mouse over a card.
+export type CardCursor = {
+  kind: "case" | "site" | "soon" | "writing";
+  label: string;
+};
 
 export type ProjectCardData = {
   key: string;
@@ -28,13 +34,15 @@ export type ProjectCardData = {
   href: string | null;
   external: boolean;
   wip: boolean;
+  cursor: CardCursor;
 };
 
 export function ProjectCard({ project, index }: { project: ProjectCardData; index: number }) {
   const rootRef = useRef<HTMLElement>(null);
   const captionRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const tagRef = useRef<HTMLSpanElement>(null);
+  const cursorRef = useRef<HTMLSpanElement>(null);
+  const follow = useRef({ x: 0, y: 0, tx: 0, ty: 0, raf: 0 });
 
   // Measure the caption once (and on resize) so the reveal opens exactly as
   // far as it needs to.
@@ -68,16 +76,52 @@ export function ProjectCard({ project, index }: { project: ProjectCardData; inde
     return () => io.disconnect();
   }, []);
 
-  // "Work in progress" tag follows the cursor inside locked cards.
-  function onMove(e: React.PointerEvent) {
-    const tag = tagRef.current;
-    const root = rootRef.current;
-    if (!tag || !root || e.pointerType !== "mouse") return;
-    const r = root.getBoundingClientRect();
-    const x = Math.min(Math.max(e.clientX - r.left, tag.offsetWidth / 2 + 8), r.width - tag.offsetWidth / 2 - 8);
-    const y = Math.min(Math.max(e.clientY - r.top - 28, 8), r.height - tag.offsetHeight - 8);
-    tag.style.transform = `translate(${x - tag.offsetWidth / 2}px, ${y}px)`;
+  useEffect(() => {
+    const f = follow.current;
+    return () => cancelAnimationFrame(f.raf);
+  }, []);
+
+  // The cursor label trails the mouse with a little easing, centred on the
+  // pointer and kept inside the card.
+  function draw() {
+    const f = follow.current;
+    const el = cursorRef.current;
+    if (!el) return;
+    f.x += (f.tx - f.x) * 0.22;
+    f.y += (f.ty - f.y) * 0.22;
+    if (Math.abs(f.tx - f.x) < 0.2 && Math.abs(f.ty - f.y) < 0.2) {
+      f.x = f.tx;
+      f.y = f.ty;
+      f.raf = 0;
+    } else {
+      f.raf = requestAnimationFrame(draw);
+    }
+    // Lean into the direction of travel, like it's being dragged along.
+    const tilt = Math.max(-10, Math.min(10, (f.tx - f.x) * 0.18));
+    el.style.transform = `translate(${f.x - el.offsetWidth / 2}px, ${f.y - el.offsetHeight / 2}px) rotate(${tilt}deg)`;
   }
+
+  function track(e: React.PointerEvent, snap: boolean) {
+    const el = cursorRef.current;
+    const root = rootRef.current;
+    if (!el || !root || e.pointerType !== "mouse") return;
+    const r = root.getBoundingClientRect();
+    const hw = el.offsetWidth / 2 + 8;
+    const hh = el.offsetHeight / 2 + 8;
+    const f = follow.current;
+    f.tx = Math.min(Math.max(e.clientX - r.left, hw), r.width - hw);
+    f.ty = Math.min(Math.max(e.clientY - r.top, hh), r.height - hh);
+    if (snap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      f.x = f.tx;
+      f.y = f.ty;
+    }
+    if (!f.raf) f.raf = requestAnimationFrame(draw);
+  }
+
+  const pointer = {
+    onPointerEnter: (e: React.PointerEvent) => track(e, true),
+    onPointerMove: (e: React.PointerEvent) => track(e, false),
+  };
 
   const mediaName = project.slug ? `project-media-${project.slug}` : undefined;
 
@@ -132,18 +176,18 @@ export function ProjectCard({ project, index }: { project: ProjectCardData; inde
 
   const chip = (
     <span className="pcard-chip" aria-hidden>
-      <span className="pcard-chip-icon grid h-[18px] w-[18px] place-items-center">
+      <span className="pcard-chip-icon grid h-[18px] w-[18px] shrink-0 place-items-center">
         {project.wip ? <LockIcon className="h-3.5 w-3.5" /> : laneIcon(project.lane, "h-3.5 w-3.5")}
       </span>
       <span className="pcard-chip-more">
-        <span className="font-medium">{project.title}</span>
+        <span className="min-w-0 truncate font-medium">{project.title}</span>
         {project.role ? (
           <>
-            <span className="h-3 w-px bg-white/40" />
-            <span className="label text-[11px] opacity-90">{project.role}</span>
+            <span className="h-3 w-px shrink-0 bg-white/40" />
+            <span className="label shrink-0 text-[11px] opacity-90">{project.role}</span>
           </>
         ) : null}
-        {!project.wip ? <ArrowRight className="pcard-arrow h-3.5 w-3.5" /> : null}
+        {!project.wip ? <ArrowRight className="pcard-arrow h-3.5 w-3.5 shrink-0" /> : null}
       </span>
     </span>
   );
@@ -160,11 +204,29 @@ export function ProjectCard({ project, index }: { project: ProjectCardData; inde
     </div>
   );
 
+  const cursorIcon =
+    project.cursor.kind === "case" ? (
+      <ArrowRight className="h-3.5 w-3.5" />
+    ) : project.cursor.kind === "site" ? (
+      <ArrowUpRight className="h-3.5 w-3.5" />
+    ) : project.cursor.kind === "writing" ? (
+      <PenIcon className="pcard-cursor-pen h-3.5 w-3.5" />
+    ) : (
+      <LockIcon className="h-3.5 w-3.5" />
+    );
+
   const inner = (
     <>
       {media}
       {chip}
       {caption}
+      <span ref={cursorRef} className="pcard-cursor" aria-hidden>
+        <span className="pcard-cursor-pill" data-kind={project.cursor.kind}>
+          <span className="pcard-cursor-mark" />
+          <span className="pcard-cursor-text">{project.cursor.label}</span>
+          <span className="pcard-cursor-icon">{cursorIcon}</span>
+        </span>
+      </span>
     </>
   );
 
@@ -179,18 +241,10 @@ export function ProjectCard({ project, index }: { project: ProjectCardData; inde
       <article
         ref={rootRef as React.RefObject<HTMLElement>}
         {...common}
-        className={`${common.className} group cursor-default`}
-        aria-label={`${project.title} (work in progress)`}
-        onPointerMove={onMove}
+        aria-label={`${project.title} (${project.cursor.label.toLowerCase()})`}
+        {...pointer}
       >
         {inner}
-        <span
-          ref={tagRef}
-          className="label pointer-events-none absolute left-0 top-0 z-10 inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-on-ink opacity-0 transition-opacity group-hover-fine:opacity-100"
-          aria-hidden
-        >
-          <LockIcon className="h-3 w-3" /> Work in progress
-        </span>
       </article>
     );
   }
@@ -204,11 +258,12 @@ export function ProjectCard({ project, index }: { project: ProjectCardData; inde
       rel="noopener noreferrer"
       aria-label={`${label} (opens in a new tab)`}
       {...common}
+      {...pointer}
     >
       {inner}
     </a>
   ) : (
-    <Link ref={rootRef as React.RefObject<HTMLAnchorElement>} href={project.href} aria-label={label} {...common}>
+    <Link ref={rootRef as React.RefObject<HTMLAnchorElement>} href={project.href} aria-label={label} {...common} {...pointer}>
       {inner}
     </Link>
   );
