@@ -1176,3 +1176,77 @@ body {
   }
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Mobile nav (components/site/mobile-nav.tsx), ≤960px                 */
+/* ------------------------------------------------------------------ */
+.mnav-bar {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent),
+    0 10px 28px -14px rgb(0 0 0 / 0.35);
+}
+/* Two lines that cross into an X. */
+.mnav-burger {
+  position: relative;
+  width: 14px;
+  height: 10px;
+}
+.mnav-burger > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.75px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 0.4s var(--spring-chip),
+    top 0.4s var(--spring-chip);
+}
+.mnav-burger > span:first-child { top: 1.5px; }
+.mnav-burger > span:last-child { top: 6.75px; }
+.mnav-burger.is-open > span:first-child { top: 4.1px; transform: rotate(45deg); }
+.mnav-burger.is-open > span:last-child { top: 4.1px; transform: rotate(-45deg); }
+
+/* The menu drops from the bar; its rows follow one after another. */
+.mnav-sheet {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent),
+    0 24px 60px -24px rgb(0 0 0 / 0.45);
+  transform-origin: top center;
+  opacity: 0;
+  transform: translateY(-10px) scale(0.97);
+  pointer-events: none;
+  transition:
+    opacity 0.2s var(--glide),
+    transform 0.45s var(--spring-chip);
+}
+.mnav-sheet.is-open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.mnav-item {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.25s var(--glide),
+    transform 0.45s var(--spring-chip);
+}
+.mnav-sheet.is-open .mnav-item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i, 0) * 28ms + 40ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mnav-sheet,
+  .mnav-item {
+    transition: opacity 0.15s linear !important;
+    transform: none !important;
+  }
+  .mnav-burger > span {
+    transition: none !important;
+  }
+}
