@@ -2,8 +2,13 @@
 // Starts PostHog: cookieless (no banner needed), no session recordings, no
 // autocapture. Pageviews are sent on every client-side route change.
 // Does nothing without NEXT_PUBLIC_POSTHOG_KEY, on localhost, or in the Payload admin.
+import { initBotId } from "botid/client/core";
 import posthog from "posthog-js";
 import { eventForClick } from "@/lib/analytics";
+
+// Vercel BotID: invisibly proves chat requests come from a real browser on
+// this site, so scripts can't spend the Claude budget (see /api/chat).
+initBotId({ protect: [{ path: "/api/chat", method: "POST" }] });
 
 // Trimmed: a pasted value can carry a stray tab or space.
 const key = process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim();

@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { checkBotId } from "botid/server";
 import { getPayload } from "payload";
 import { after } from "next/server";
 
@@ -78,6 +79,11 @@ export async function POST(req: Request) {
   if (!process.env.ANTHROPIC_API_KEY) {
     return textResponse(`The chat isn't switched on yet. You can reach Ademola at ${site.email}.`, 503);
   }
+
+  // Bots and scripts are turned away before they cost anything (Vercel BotID,
+  // Basic level). Always "human" in local development.
+  const { isBot } = await checkBotId();
+  if (isBot) return textResponse("Sorry, the chat is only available in a browser on this site.", 403);
 
   if (!(await allowChat(clientIp(req)))) {
     return textResponse(
