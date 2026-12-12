@@ -26,6 +26,7 @@ export function PrintButton({ className = "" }: { className?: string }) {
   return (
     <button
       type="button"
+      data-track="resume_saved"
       onClick={() => window.print()}
       className={`group label inline-flex items-center gap-2 rounded-full bg-ink py-1 pl-3.5 pr-1 text-[12px] text-on-ink transition-transform active:scale-[0.98] ${className}`}
     >
@@ -65,6 +66,8 @@ export function ResumeView({ data, json, sections }: { data: ResumeData; json: u
               type="button"
               role="tab"
               aria-selected={view === v}
+              data-track="resume_view_switched"
+              data-track-view={v}
               onClick={() => setView(v)}
               className={`label relative h-8 px-3.5 text-[11px] transition-colors ${view === v ? "text-ink" : "text-faint"}`}
             >

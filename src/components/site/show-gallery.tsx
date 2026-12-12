@@ -63,6 +63,8 @@ function Design({ item, onOpen }: { item: ShowItem; onOpen: () => void }) {
       <button
         type="button"
         onClick={onOpen}
+        data-track="design_opened"
+        data-track-design={item.title || item.caption || item.id}
         aria-label={`Open ${item.title || item.caption || "design"} full screen`}
         className="group block w-full cursor-zoom-in rounded-[14px] bg-ground p-[3.5%] text-left"
       >

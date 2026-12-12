@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { chatLabelFor, useChat } from "@/components/site/chat/chat-context";
 import { ChatBuddy } from "@/components/site/chat/chat-launcher";
+import { track } from "@/lib/analytics";
 
 // FRONT-END PREVIEW of the "Ask about my work" chat. No AI is connected yet:
 // replies are placeholder text streamed word by word so the look and feel can
@@ -97,6 +98,7 @@ export function ChatPanel() {
   function ask(question: string) {
     const q = question.trim();
     if (!q || streaming) return;
+    track("chat_message_sent", { page: pathname }); // never the message text
     const answer = previewAnswer(q, pageTitle);
     const userMsg: Message = { id: nextId.current++, role: "user", text: q };
     const botId = nextId.current++;
