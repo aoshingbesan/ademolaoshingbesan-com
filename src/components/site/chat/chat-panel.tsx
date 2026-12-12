@@ -78,6 +78,14 @@ export function ChatPanel() {
   }
   useEffect(() => () => abort.current?.abort(), [pathname]);
 
+  // The header's refresh button: clear the conversation and start again.
+  function restart() {
+    abort.current?.abort();
+    setMessages([]);
+    setInput("");
+    inputRef.current?.focus();
+  }
+
   async function ask(question: string) {
     const q = question.trim();
     if (!q || streaming) return;
@@ -152,6 +160,19 @@ export function ChatPanel() {
               {pathname === "/" || !pageTitle ? "Knows the whole site" : <>Knows this page: {pageTitle}</>}
             </p>
           </div>
+          <button
+            type="button"
+            onClick={restart}
+            disabled={messages.length === 0}
+            aria-label="Start a new conversation"
+            title="New conversation"
+            className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-ground hover:text-ink disabled:pointer-events-none disabled:opacity-30"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M3 12a9 9 0 1 0 3-6.7" />
+              <path d="M3 4v5h5" />
+            </svg>
+          </button>
           <button
             type="button"
             onClick={() => setOpen(false)}
