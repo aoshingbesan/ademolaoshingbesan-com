@@ -7,6 +7,8 @@ const POSTHOG_ASSETS = POSTHOG_HOST.replace(".i.posthog.com", "-assets.i.posthog
 
 const nextConfig: NextConfig = {
   images: {
+    // 75 for most images; 85 for the full-screen design viewer.
+    qualities: [75, 85],
     remotePatterns: [
       // Media uploaded via the Payload admin, served from Vercel Blob.
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ArrowUpRight } from "@/components/site/icons";
+import { JsonLd } from "@/components/site/json-ld";
 import { LaneDot } from "@/components/site/identity";
 import { PhotoCarousel } from "@/components/site/photo-carousel";
 import { RevealScope } from "@/components/site/reveal";
@@ -11,11 +12,17 @@ import { StoryText } from "@/components/site/story-text";
 import { Testimonials } from "@/components/site/testimonials";
 import { getGithubContributionsByYear } from "@/lib/github";
 import { aboutPhotoUrls, getAbout, getHome } from "@/lib/payload-queries";
+import { DESCRIPTIONS, personJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site-data";
+import { ContactStrip } from "@/components/site/contact-strip";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = {
+  title: "About",
+  description: DESCRIPTIONS.about,
+  alternates: { canonical: "/about" },
+};
 
 function Kicker({ children }: { children: React.ReactNode }) {
   return <p className="label mb-2 text-faint">{children}</p>;
@@ -60,6 +67,7 @@ export default async function AboutPage() {
 
   return (
     <RevealScope className="space-y-10">
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "ProfilePage", mainEntity: personJsonLd() }} />
       {/* Story + photos: a short, personal "why", not a CV. */}
       <section className="anim-enter grid gap-8 min-[1181px]:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" aria-labelledby="story-heading">
         <div>
@@ -207,6 +215,10 @@ export default async function AboutPage() {
           <Testimonials items={testimonials} />
         </section>
       ) : null}
+
+      <div data-reveal="soft">
+        <ContactStrip heading="Want to work together?" line="Or just say hello. Email is the quickest way to reach me, and I'm on LinkedIn and GitHub too." />
+      </div>
 
       <ScrollButtons />
     </RevealScope>

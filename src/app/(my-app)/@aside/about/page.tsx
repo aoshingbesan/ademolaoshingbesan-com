@@ -89,6 +89,7 @@ export default async function AboutAside() {
           </p>
           <ToolLogos />
         </section>
+
       </SideCard>
     </SideBody>
   );

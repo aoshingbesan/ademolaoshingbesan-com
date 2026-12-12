@@ -108,6 +108,7 @@ export default async function CaseAside({
             )}
           </div>
         ) : null}
+
       </SideCard>
     </SideBody>
   );

@@ -93,6 +93,7 @@ export function ToolLogos() {
           <li key={tool.title} className="group relative">
             <span
               tabIndex={0}
+              role="img"
               aria-label={tool.title}
               className="grid aspect-square w-full place-items-center rounded-lg bg-ground [@media(max-height:760px)_and_(min-width:961px)]:aspect-auto [@media(max-height:760px)_and_(min-width:961px)]:h-[28px] outline-offset-2 transition-transform duration-300 ease-spring group-hover-fine:-translate-y-0.5"
             >

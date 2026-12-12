@@ -2,7 +2,7 @@
 
 > What's left after the redesign, plus plans for SEO, analytics and a page-aware AI chat.
 > Companion to `REFERENCE_ANALYSIS.md` (design decisions). Tick items off as they're done.
-> Last updated: 12 Dec 2026 (chat front end, card cursor label, phone menu and résumé merged into `development` / PR #2).
+> Last updated: 12 Dec 2026 (SEO, image optimisation, 404 page, accessibility pass and contact links built; not yet committed).
 
 ---
 
@@ -11,6 +11,7 @@
 - The redesign is built, tested on desktop and mobile (390 px), committed on `development` and open as **PR #2** (`development` → `main`). **Not merged; the live site is still the old version.**
 - The PR #2 Vercel preview builds (fixed 10 Dec 2026 by adding `PAYLOAD_SECRET` to the Vercel project for Production and Preview). Previews are behind Vercel login.
 - On 12 Dec 2026 `ai-chat-preview` was merged into `development`, so **PR #2 now includes** the AI chat front end, the project-card cursor label, the redesigned phone menu and the `/resume` page. Chat answers are still canned; there is no backend.
+- PostHog analytics are in PR #2 (12 Dec 2026). Vercel has `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST` (EU) for Production and Preview, so the PR #2 preview should send events now.
 - A third migration, `add_resume_global` (the Résumé global in Payload), is **applied to the live Neon database** and seeded from the résumé text. It only adds tables.
 - The first two database migrations are **already applied to the live Neon database** (`add_lanes_and_case_fields`, `add_image_placement`). Both only add things, so the live site, still on the old code, keeps working.
 - Development-only placeholder designs show in the Show view (see `src/lib/case-study.ts`, "DEVELOPMENT ONLY"). They never appear in production builds.
@@ -19,7 +20,7 @@
 
 ## Agreed order (9 Dec 2026)
 1. ~~Commit the redesign and open a PR (not merged / not live yet)~~ Done: PR #2
-2. PostHog analytics (cookieless). Code done 12 Dec 2026; needs the key in Vercel
+2. PostHog analytics (cookieless). Built and keyed 12 Dec 2026; confirming events arrive
 3. SEO basics
 4. AI chat (Sonnet 5.5, pill entry, $10/month cap, Upstash rate limits, anonymous logs in Payload)
 
@@ -41,16 +42,15 @@
 - [ ] **Lanes on About**: set Lane on each Experience row and Skill (the dots currently rely on guesses from the titles).
 - [ ] **Years**: Design Lever Inc and Unda Studio say just "Present"; add start years.
 - [ ] **Experiments**: six still read "Experiment One… to fill in".
-- [ ] **Files to drop into `public/`**: `icons/clay.svg`, `icons/granola.svg`, `icons/arsenal.png`. (`resume.pdf` is no longer needed: `/resume` has "Save as PDF".)
+- [x] Icons added (12 Dec 2026): `public/icons/clay.png`, `granola.png`, `arsenal.png` (from each brand's own site icon).
 - [ ] **Résumé (Payload → Résumé)**: confirm the Unda Studio title ("Founder & Designer Engineer" vs "Design Engineer"); add links for MedGuard, LadX and DropHog (their buttons stay hidden until set); add Design Lever Inc and any other roles you want listed.
-- [ ] Fix the typo in the project title "Designing **there** first website" → "their".
+- [x] Typo fixed in Payload (12 Dec 2026): "Designing their first website".
 
 ---
 
 ## 3. Performance (images)
 
-- [ ] Serve resized images. Some uploads are huge (a Playground image is 7,680 px wide; covers load at full size).
-  Options: Next's `<Image>` (needs the Blob domain in `next.config.ts`, already allowed) or Payload's `imageSizes` on the Media collection (new upload sizes, generated on upload).
+- [x] Serve resized images (12 Dec 2026): content images go through Next's optimizer via `src/lib/image.ts` (`responsive()`), e.g. a 5.2 MB cover now loads at ~20–170 KB. SVG/GIF pass through.
 - [ ] Add `width`/`height` (or aspect ratio) everywhere an image loads, to avoid layout shift.
 - [ ] Run Lighthouse / PageSpeed on Home, About and a case study after deploy; aim for 90+ on Performance and Accessibility.
 
@@ -58,54 +58,57 @@
 
 ## 4. Polish
 
-- [ ] **Contact on every page.** Since the footer was removed, About, Playground and case studies have no contact link on desktop. Add a small "Say hi" (email + LinkedIn) to their left cards.
+- [x] **Contact on every page** (12 Dec 2026): "Say hi" strip at the end of About and every case study; icons on Playground; shared `ContactIcons`.
 - [x] **Résumé**: `/resume` page (12 Dec 2026), editable in Payload (Résumé global with tabs: Intro, Education, Experience, Projects, Leadership & community, Awards & certifications). Headings on top, Formatted / JSON views, "Save as PDF" with print styles. Linked from Home ("See my Résumé"), About ("Full résumé") and the phone menu.
 - [x] **Project-card cursor label** (11 Dec 2026): a frosted capsule follows the cursor over cards: "Read case study", "View website", "Coming soon", "Still writing" (from the project's status and link).
 - [x] **Phone menu** redesigned (11 Dec 2026): theme switch + Menu button; Work, About me, Playground, My résumé, then Get in touch. Lane tabs moved onto Home under "All work".
 - [x] **Phone layout pass** (12 Dec 2026, 375 px): no sideways overflow on any page. Scroll ↑/↓ buttons hidden on phones (they covered text); the résumé's "On this page" list is hidden on phones so the content starts sooner.
 - [x] **Reduced-motion check** (12 Dec 2026): with `prefers-reduced-motion`, no animation keeps running on any page, nothing stays hidden, and the chat's auto-scroll is instant.
-- [ ] **Styled 404 page** in the site's look (characters looking lost would fit).
-- [ ] **Accessibility pass**: keyboard-only walkthrough (nav tabs, characters, Tell / Show, design viewer, testimonials), screen-reader labels, focus rings in both themes.
+- [x] **Styled 404 page** (12 Dec 2026): `not-found.tsx` inside the site shell (characters, links back), with `[...missing]` catching unknown addresses.
+- [x] **Accessibility pass** (12 Dec 2026): axe on every page in both themes; fixed contrast (muted/faint tokens, green → `#097a53`), tool-logo labels, readable text on experiment cards; keyboard: focus rings everywhere, hidden buttons out of the Tab order. Left: the placeholder purple experiment card (`#a855f7`) is 4.47:1, so pick a slightly different colour when replacing it.
 - [ ] Remove the dev placeholder designs once every case study has real Show content (or keep them; they're dev-only).
 - [ ] Commissioned character art (optional): the SVG characters are stand-ins built to be swapped (`src/components/site/characters.tsx`).
 
 ---
 
-## 5. SEO plan (so the site ranks and links share well)
+## 5. SEO — **built 12 Dec 2026** (sitemap, robots, canonicals, descriptions, share images, JSON-LD)
 
 The good news: every page is already server-rendered, so search engines see the real content. What's missing is the metadata and signals around it.
 
 **Technical basics**
-- [ ] `src/app/sitemap.ts`: list `/`, `/about`, `/playground`, `/resume` and every `/projects/<slug>` from Payload (with `lastModified` from `updatedAt`).
-- [ ] `src/app/robots.ts`: allow everything except `/admin` and `/api`; point to the sitemap.
-- [ ] Canonical URLs on each page (`alternates.canonical`), and make `?lane=` / `?view=show` variants canonicalise to the base page.
-- [ ] Per-page `<title>` + description: Home (positioning line), About (story summary), each case study (title + TL;DR, which is mostly done), Playground.
+- [x] `src/app/sitemap.ts`: list `/`, `/about`, `/playground`, `/resume` and every `/projects/<slug>` from Payload (with `lastModified` from `updatedAt`).
+- [x] `src/app/robots.ts`: allow everything except `/admin` and `/api`; point to the sitemap.
+- [x] Canonical URLs on each page (`alternates.canonical`), and make `?lane=` / `?view=show` variants canonicalise to the base page.
+- [x] Per-page `<title>` + description: Home (positioning line), About (story summary), each case study (title + TL;DR, which is mostly done), Playground.
 
 **Social previews (LinkedIn, X, Slack, WhatsApp)**
-- [ ] Open Graph images generated with `next/og` (`opengraph-image.tsx`): one for the site (name + characters), one per case study (title, lane colour, cover).
-- [ ] Twitter/X card tags (`summary_large_image`).
+- [x] Open Graph images generated with `next/og` (`opengraph-image.tsx`): one for the site (name + characters), one per case study (title, lane colour, cover).
+- [x] Twitter/X card tags (`summary_large_image`).
 
 **Structured data (helps Google understand who you are)**
-- [ ] JSON-LD `Person` on Home/About: name, job title "Product Designer & Design Engineer", links (LinkedIn, GitHub, Dribbble, Behance), alumniOf ALU.
-- [ ] JSON-LD `CreativeWork` on each case study (name, description, date, author).
+- [x] JSON-LD `Person` on Home/About: name, job title "Product Designer & Design Engineer", links (LinkedIn, GitHub, Dribbble, Behance), alumniOf ALU.
+- [x] JSON-LD `CreativeWork` on each case study (name, description, date, author).
 
 **Content signals**
 - [ ] Descriptive `alt` text on every cover and design (add an Alt field use-guide in Payload; the Media collection already has `alt`).
-- [ ] One clear `<h1>` per page (already true) and meaningful headings in case studies.
+- [x] One clear `<h1>` per page (already true) and meaningful headings in case studies.
 - [ ] Register the domain in **Google Search Console**, submit the sitemap, and watch the index coverage.
 - [ ] Longer term: case-study text is the biggest SEO asset; real, specific write-ups rank better than anything technical.
 
 ---
 
-## 6. Analytics — **PostHog, built; waiting for your key**
+## 6. Analytics — **PostHog, built and keyed; confirming events**
 
 Decided 9 Dec 2026: PostHog only, kept simple. **No session replays** for now. **Cookieless mode, no cookie banner.**
 
 **Setup**
 - [x] Code is in (12 Dec 2026): `src/instrumentation-client.ts` starts PostHog (cookieless, no recordings, no autocapture, no surveys; pageviews on every route change; never on localhost or `/admin`). Traffic goes through `/ingest` on this domain (rewrites in `next.config.ts`). It does nothing until a key is set.
-- [ ] **You:** create a PostHog project and turn on **cookieless mode** in its settings (Project settings → Web analytics). PostHog ignores cookieless events until this is on.
-- [ ] **You:** in Vercel → Settings → Environment Variables, add `NEXT_PUBLIC_POSTHOG_KEY` (the project API key, starts `phc_`). Production only, unless you want to test on previews first. EU cloud only: also add `NEXT_PUBLIC_POSTHOG_HOST` = `https://eu.i.posthog.com`. Then redeploy.
+- [x] PostHog project created on the **EU cloud** (eu.posthog.com).
+- [x] Vercel variables added (12 Dec 2026), type Config, for **Production and Preview**: `NEXT_PUBLIC_POSTHOG_KEY` (the public `phc_` project key) and `NEXT_PUBLIC_POSTHOG_HOST` = `https://eu.i.posthog.com`. They're read at build time, so changing them needs a redeploy.
+- [ ] **You:** confirm **cookieless mode** is on in PostHog project settings (events are silently dropped otherwise).
+- [ ] **You:** confirm events arrive. Open the PR #2 preview, click around, then check PostHog → Activity. In DevTools → Network, filter `ingest`: `/ingest/e/` requests with status 200 mean events are leaving the site.
 - [ ] Exclude yourself: PostHog → Settings → "Filter out internal and test users", by your IP.
+- [ ] After launch, build the dashboard below. Preview traffic can be told apart by its `*.vercel.app` address.
 
 **What it answers (simple traffic)**
 - Visitors and pageviews per page (Home, About, Playground, each case study).
@@ -156,17 +159,17 @@ Rough feel on Sonnet 5.5: a cached site bundle of ~15K tokens plus a short answe
 Settings to use: low `effort` for chat (fast, concise), streaming, and the server-side refusal **fallback** (`fallbacks: "default"`, which re-runs a declined request on another model automatically).
 
 ### Guardrails and cost control
-- [ ] **Scope**: system prompt limits it to questions about Ademola, his work and how to contact him; politely declines anything else; never invents facts beyond the site content; points to email for anything it doesn't know.
-- [ ] **Rate limiting** (decided): per visitor, e.g. 10 messages per 10 minutes and 30 per day, keyed on IP; a friendly "you've asked a lot, email me instead" message when hit. Stored in a small Redis (Upstash via the Vercel Marketplace) so limits hold across serverless instances. Plus bot protection (Vercel BotID) on the route.
-- [ ] **Caps**: short replies (bounded `max_tokens`), a cap on conversation length, and a monthly **spend limit** set in the Anthropic Console.
-- [ ] **Secrets**: `ANTHROPIC_API_KEY` stored in Vercel environment variables only; never sent to the browser.
-- [ ] **Privacy + logging** (decided: anonymous): say in the widget that messages are processed by an AI provider. Log questions **anonymously** only (no IP, no name, no email; just the question, the page and a timestamp) to learn what visitors want to know. Answers that contain an email a visitor typed are not logged.
+- [x] **Scope** (12 Dec 2026): system prompt limits it to questions about Ademola, his work and how to contact him; politely declines anything else; never invents facts beyond the site content; points to email for anything it doesn't know.
+- [x] **Rate limiting** (built 12 Dec 2026; needs the Upstash integration added in Vercel, otherwise it falls back to a per-server memory limit; BotID not added yet): per visitor, e.g. 10 messages per 10 minutes and 30 per day, keyed on IP; a friendly "you've asked a lot, email me instead" message when hit. Stored in a small Redis (Upstash via the Vercel Marketplace) so limits hold across serverless instances. Plus bot protection (Vercel BotID) on the route.
+- [x] **Caps** (12 Dec 2026: 1,500 max tokens, last 12 messages, 500-character questions): short replies (bounded `max_tokens`), a cap on conversation length, and a monthly **spend limit** set in the Anthropic Console.
+- [x] **Secrets** (key added in Vercel 12 Dec 2026): `ANTHROPIC_API_KEY` stored in Vercel environment variables only; never sent to the browser.
+- [x] **Privacy + logging** (built 12 Dec 2026; the `chat_questions` table migration still needs running): say in the widget that messages are processed by an AI provider. Log questions **anonymously** only (no IP, no name, no email; just the question, the page and a timestamp) to learn what visitors want to know. Answers that contain an email a visitor typed are not logged.
 - [ ] **Quality check**: a small list of 20 realistic visitor questions to test answers against before launch.
 
 ### Front end — done (10 Dec 2026, branch `ai-chat-preview`)
 - [x] Floating chat character, bottom-right on desktop; a page-tailored label slides out on hover ("Ask about my work" / "this case study" / "more about me" / "the playground"). Scroll ↑ / ↓ buttons stack above it; the theme switch moved top-right.
 - [x] Chat panel (desktop card; bottom sheet on phones) with page-aware suggested questions and mock streamed answers, marked "Preview". On phones the chat character also sits bottom-right, and its label shows briefly on each new page. On `/resume` the label reads "Ask about my experience".
-- [ ] Wire it to the real route below, then remove the mock answers and the Preview tag.
+- [x] Wired to `/api/chat` (Sonnet 5.5, low effort, streaming, cached site bundle); mock answers and the Preview tag removed (12 Dec 2026).
 
 ### Decisions
 - [x] Model: **Claude Sonnet 5.5** (9 Dec 2026)

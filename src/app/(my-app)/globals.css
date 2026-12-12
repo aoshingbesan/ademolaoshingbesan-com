@@ -12,8 +12,9 @@
   --ground: #ececee;
   --surface: #f8f8f9;
   --ink: #18181b;
-  --muted: rgb(24 24 27 / 0.66);
-  --faint: rgb(24 24 27 / 0.48);
+  /* Muted/faint tuned for WCAG AA (4.5:1) on --surface and --ground (12 Dec 2026). */
+  --muted: rgb(24 24 27 / 0.74);
+  --faint: rgb(24 24 27 / 0.62);
   --line: rgb(24 24 27 / 0.09);
   /* Text on an ink fill, text on a lane-colour fill, and line art drawn
      straight on the page (character antennas). */
@@ -23,7 +24,7 @@
 
   --design: #6d3fe6;
   --design-soft: #e6dffb;
-  --engineering: #0a7f57;
+  --engineering: #097a53; /* a shade darker than #0a7f57 so small text passes AA on --ground */
   --engineering-soft: #d5ece2;
 
   /* Swapped to a lane colour by [data-lane] wrappers. */
@@ -47,8 +48,8 @@
   --ground: #0e0e11;
   --surface: #18181c;
   --ink: #ededf0;
-  --muted: rgb(237 237 240 / 0.66);
-  --faint: rgb(237 237 240 / 0.46);
+  --muted: rgb(237 237 240 / 0.7);
+  --faint: rgb(237 237 240 / 0.52);
   --line: rgb(237 237 240 / 0.1);
 
   --design: #9d80ff;
@@ -1317,6 +1318,17 @@ body {
 .resume-skill-group {
   break-inside: avoid;
 }
+/* "Say hi" card: a soft violet → green glow in the corner. */
+.say-hi-glow {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--design) 20%, transparent),
+    color-mix(in srgb, var(--engineering) 10%, transparent) 55%,
+    transparent
+  );
+  filter: blur(8px);
+}
+
 /* Leadership / community roles: a dashed rule between entries. */
 .resume-list > .resume-entry + .resume-entry {
   border-top: 1px dashed var(--line);
@@ -1352,7 +1364,7 @@ body {
     --faint: rgb(24 24 27 / 0.55);
     --line: rgb(24 24 27 / 0.12);
     --design: #6d3fe6;
-    --engineering: #0a7f57;
+    --engineering: #097a53;
     color-scheme: light;
   }
   html,

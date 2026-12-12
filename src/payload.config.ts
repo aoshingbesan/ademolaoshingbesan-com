@@ -12,6 +12,7 @@ import { Media } from "./collections/Media";
 import { Projects } from "./collections/Projects";
 import { Experiments } from "./collections/Experiments";
 import { Visuals } from "./collections/Visuals";
+import { ChatQuestions } from "./collections/ChatQuestions";
 import { Home } from "./globals/Home";
 import { About } from "./globals/About";
 import { Resume } from "./globals/Resume";
@@ -26,7 +27,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Projects, Experiments, Visuals],
+  collections: [Users, Media, Projects, Experiments, Visuals, ChatQuestions],
   globals: [Home, About, Resume],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",

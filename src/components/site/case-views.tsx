@@ -84,7 +84,7 @@ function ViewSwitch({
             >
               {t.key === "tell" ? <TellIcon /> : <ShowIcon />}
               {t.label}
-              <span className={`hidden text-[12px] font-normal @min-[28rem]/sw:inline ${active ? "opacity-80" : "text-faint"}`}>{t.count}</span>
+              <span className={`hidden text-[12px] font-normal @min-[28rem]/sw:inline ${active ? "opacity-90" : "text-faint"}`}>{t.count}</span>
             </Link>
           );
         })}

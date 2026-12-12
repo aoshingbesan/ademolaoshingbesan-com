@@ -4,10 +4,15 @@ import { Suspense } from "react";
 import { JustifiedGallery, JustifiedGalleryView, type GalleryItem } from "@/components/site/justified-gallery";
 import { ScrollButtons } from "@/components/site/scroll-buttons";
 import { getExperiments, getVisuals, mediaAspect, visualImageUrl } from "@/lib/payload-queries";
+import { DESCRIPTIONS } from "@/lib/seo";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = { title: "Playground" };
+export const metadata: Metadata = {
+  title: "Playground",
+  description: DESCRIPTIONS.playground,
+  alternates: { canonical: "/playground" },
+};
 
 export default async function PlaygroundPage() {
   const [experiments, visuals] = await Promise.all([getExperiments(), getVisuals()]);

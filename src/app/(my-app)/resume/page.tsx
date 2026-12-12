@@ -4,12 +4,14 @@ import { ResumeView } from "@/components/site/resume-view";
 import { ScrollButtons } from "@/components/site/scroll-buttons";
 import { getAbout, getProjects, getResume } from "@/lib/payload-queries";
 import { buildResume, resumeJson, resumeSections } from "@/lib/resume";
+import { DESCRIPTIONS } from "@/lib/seo";
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Résumé",
-  description: "Ademola Oshingbesan: Product Designer & Design Engineer. Education, experience, projects, leadership and awards.",
+  description: DESCRIPTIONS.resume,
+  alternates: { canonical: "/resume" },
 };
 
 export default async function ResumePage() {

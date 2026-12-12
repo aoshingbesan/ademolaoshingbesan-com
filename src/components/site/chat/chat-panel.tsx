@@ -7,10 +7,8 @@ import { chatLabelFor, useChat } from "@/components/site/chat/chat-context";
 import { ChatBuddy } from "@/components/site/chat/chat-launcher";
 import { track } from "@/lib/analytics";
 
-// FRONT-END PREVIEW of the "Ask about my work" chat. No AI is connected yet:
-// replies are placeholder text streamed word by word so the look and feel can
-// be judged. The real version will call Claude Sonnet 5.5 from a server route
-// (see TODO.md §7) and keep this exact UI.
+// The "Ask about my work" chat. Questions go to /api/chat, which answers from
+// the site's content with Claude and streams plain text back (TODO.md §7).
 
 type Message = { id: number; role: "user" | "assistant"; text: string };
 
@@ -36,28 +34,6 @@ function suggestionsFor(pathname: string, pageTitle: string): string[] {
   ];
 }
 
-// Placeholder answers for the preview only.
-function previewAnswer(question: string, pageTitle: string): string {
-  const q = question.toLowerCase();
-  if (/hire|contact|email|reach/.test(q))
-    return "The quickest way is email: use the Email icon on the Home card. He's open to product design and design engineering work, from early product shaping to shipping the front end.";
-  if (/tool/.test(q))
-    return "Figma for design, then React, Next.js, TypeScript and Tailwind to build it. For data and automation: Supabase, PostHog, n8n, Zapier and Claude. The full list is on the About page under Tools.";
-  if (/role/.test(q))
-    return `On "${pageTitle}", he led the design end to end: research, the design system and the main screens, working closely with the engineers so what shipped matched the design.`;
-  if (/hardest|decision/.test(q))
-    return "The hardest call was building a foundation before redesigning: setting up a design system first, so every later screen stayed consistent. It slowed the start but sped up everything after.";
-  if (/result|impact|metric/.test(q))
-    return "The case study reports an 80% drop in onboarding drop-off and about 50% more new users, plus fewer negative reports in PostHog. Scroll to “How I measured success” for the details.";
-  if (/what do you do|one line|who are you|what does he do/.test(q))
-    return "He's a product designer and design engineer: he designs the experience, then builds the front end himself, so what ships is what was designed. Right now: Design Lever Inc, Unda Studio and Zidify.";
-  if (/engineering work|engineering/.test(q))
-    return "Switch the filter at the top to Engineering to see those projects, like the LadX logistics dashboard. Each case study has a Tell view (the story) and, where available, a Show view (the designs).";
-  if (/study|school|degree/.test(q))
-    return "He studied Software Engineering at African Leadership University (2023–2026) and graduated as the top graduating student.";
-  return "I answer questions about Ademola's work, using what's on this site. Try one of the suggestions, or ask about a project, his tools, or how to get in touch.";
-}
-
 export function ChatPanel() {
   const { open, setOpen } = useChat();
   const pathname = usePathname();
@@ -68,7 +44,7 @@ export function ChatPanel() {
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const nextId = useRef(1);
-  const timer = useRef<number | null>(null);
+  const abort = useRef<AbortController | null>(null);
 
   // Read the current page's title when the panel opens (page-aware context).
   useEffect(() => {
@@ -91,31 +67,48 @@ export function ChatPanel() {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: reduce ? "auto" : "smooth" });
   }, [messages]);
 
-  useEffect(() => () => {
-    if (timer.current) clearInterval(timer.current);
-  }, []);
+  useEffect(() => () => abort.current?.abort(), []);
 
-  function ask(question: string) {
+  async function ask(question: string) {
     const q = question.trim();
     if (!q || streaming) return;
     track("chat_message_sent", { page: pathname }); // never the message text
-    const answer = previewAnswer(q, pageTitle);
     const userMsg: Message = { id: nextId.current++, role: "user", text: q };
     const botId = nextId.current++;
+    const history = [...messages, userMsg].map(({ role, text }) => ({ role, text }));
     setMessages((m) => [...m, userMsg, { id: botId, role: "assistant", text: "" }]);
     setInput("");
     setStreaming(true);
-    // Stream the placeholder answer word by word, like the real thing will.
-    const words = answer.split(" ");
-    let i = 0;
-    timer.current = window.setInterval(() => {
-      i += 1;
-      setMessages((m) => m.map((msg) => (msg.id === botId ? { ...msg, text: words.slice(0, i).join(" ") } : msg)));
-      if (i >= words.length) {
-        if (timer.current) clearInterval(timer.current);
-        setStreaming(false);
+
+    const setBot = (update: (text: string) => string) =>
+      setMessages((m) => m.map((msg) => (msg.id === botId ? { ...msg, text: update(msg.text) } : msg)));
+
+    const controller = new AbortController();
+    abort.current = controller;
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history, page: pathname }),
+        signal: controller.signal,
+      });
+      if (!res.body) throw new Error("No response body");
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        if (chunk) setBot((t) => t + chunk);
       }
-    }, 45);
+    } catch (err) {
+      if ((err as Error).name !== "AbortError") {
+        setBot((t) => t || "Sorry, I couldn't connect. Please try again in a moment.");
+      }
+    } finally {
+      setStreaming(false);
+      abort.current = null;
+    }
   }
 
   const suggestions = suggestionsFor(pathname, pageTitle);
@@ -150,7 +143,6 @@ export function ChatPanel() {
               {pathname === "/" || !pageTitle ? "Knows the whole site" : <>Knows this page: {pageTitle}</>}
             </p>
           </div>
-          <span className="label rounded-full bg-ground px-2 py-1 text-[10px] text-faint">Preview</span>
           <button
             type="button"
             onClick={() => setOpen(false)}
@@ -197,8 +189,8 @@ export function ChatPanel() {
             ) : (
               <div key={m.id} className="flex gap-2.5">
                 <Avatar />
-                <div className="max-w-[85%] rounded-2xl rounded-tl-md bg-ground px-3.5 py-2.5 text-[14px] leading-5">
-                  {m.text || <TypingDots />}
+                <div className="max-w-[85%] whitespace-pre-line break-words rounded-2xl rounded-tl-md bg-ground px-3.5 py-2.5 text-[14px] leading-5">
+                  {m.text ? <Linkified text={m.text} /> : <TypingDots />}
                 </div>
               </div>
             ),
@@ -265,5 +257,29 @@ function TypingDots() {
         <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-faint" style={{ animationDelay: `${i * 120}ms` }} />
       ))}
     </span>
+  );
+}
+
+// Plain-text answers with bare URLs and email addresses made clickable.
+function Linkified({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/[^\s)]+[^\s).,;:!?]|[\w.+-]+@[\w-]+\.[\w.]+[a-z])/gi);
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (i % 2 === 0) return part;
+        const email = !part.startsWith("http");
+        const sameSite = !email && /^https?:\/\/(www\.)?ademolaoshingbesan\.com/i.test(part);
+        return (
+          <a
+            key={i}
+            href={email ? `mailto:${part}` : part}
+            {...(email || sameSite ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+            className="underline decoration-line underline-offset-2 hover:decoration-ink"
+          >
+            {email ? part : part.replace(/^https?:\/\/(www\.)?/, "")}
+          </a>
+        );
+      })}
+    </>
   );
 }

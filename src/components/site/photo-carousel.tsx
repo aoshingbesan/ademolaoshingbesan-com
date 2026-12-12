@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { ArrowLeft, ArrowRight } from "@/components/site/icons";
+import { responsive } from "@/lib/image";
 
 // Crossfading photo carousel with a "1/5" counter (announced politely) and
 // round arrow buttons that wrap around.
@@ -26,7 +27,7 @@ export function PhotoCarousel({ photos, name }: { photos: string[]; name: string
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={src}
-          src={src}
+          {...responsive(src, "(max-width: 960px) 100vw, 40vw")}
           alt={idx === i ? `${name}, photo ${idx + 1} of ${n}` : ""}
           aria-hidden={idx !== i}
           className="absolute inset-0 h-full w-full object-cover transition-opacity duration-[450ms] ease-glide"

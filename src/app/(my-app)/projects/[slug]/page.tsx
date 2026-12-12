@@ -6,6 +6,7 @@ import { RichText } from "@payloadcms/richtext-lexical/react";
 
 import { CaseViews, parseCaseView } from "@/components/site/case-views";
 import { ArrowRight, ArrowUpRight, laneIcon } from "@/components/site/icons";
+import { JsonLd } from "@/components/site/json-ld";
 import { RevealScope } from "@/components/site/reveal";
 import { ScrollButtons } from "@/components/site/scroll-buttons";
 import { ShowGallery } from "@/components/site/show-gallery";
@@ -21,6 +22,9 @@ import {
   projectStats,
   type PayloadProject,
 } from "@/lib/payload-queries";
+import { caseStudyJsonLd } from "@/lib/seo";
+import { responsive } from "@/lib/image";
+import { ContactStrip } from "@/components/site/contact-strip";
 
 export const revalidate = 60;
 
@@ -28,12 +32,21 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) return {};
-  const image = projectCoverImageUrl(project);
+  const description = caseDescription(project);
+  // The share image comes from ./opengraph-image.tsx.
   return {
-    title: project.title,
-    description: project.tldr?.replace(/\*/g, "") || project.description || undefined,
-    openGraph: image ? { images: [image] } : undefined,
+    title: clean(project.title),
+    description,
+    alternates: { canonical: `/projects/${slug}` },
+    openGraph: { type: "article", siteName: "Ademola Oshingbesan", title: clean(project.title), description },
   };
+}
+
+/** Plain-text summary for search results (TL;DR without the *emphasis* marks), about 160 characters. */
+function caseDescription(project: PayloadProject): string | undefined {
+  const text = (project.tldr?.replace(/\*/g, "") || project.description || "").replace(/\s+/g, " ").trim();
+  if (!text) return undefined;
+  return text.length > 160 ? `${text.slice(0, 157).replace(/\s+\S*$/, "")}…` : text;
 }
 
 function clean(title: string) {
@@ -83,6 +96,15 @@ export default async function CaseStudyPage({ params, searchParams }: PageProps<
 
   return (
     <div data-lane={lane} className="@container">
+      <JsonLd
+        data={caseStudyJsonLd({
+          title: clean(project.title),
+          slug,
+          description: caseDescription(project),
+          year: project.year,
+          image: projectCoverImageUrl(project),
+        })}
+      />
       <RevealScope className="space-y-8">
         {/* ---------------------------------------------------------- */}
         {/* Summary: hero, TL;DR, stats, links                           */}
@@ -165,7 +187,7 @@ export default async function CaseStudyPage({ params, searchParams }: PageProps<
                 >
                   {projectCoverImageUrl(next) ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={projectCoverImageUrl(next)} alt="" className="h-full w-full object-cover transition-transform duration-500 ease-glide group-hover-fine:scale-[1.04]" />
+                    <img {...responsive(projectCoverImageUrl(next), "(max-width: 960px) 50vw, 25vw")} alt="" className="h-full w-full object-cover transition-transform duration-500 ease-glide group-hover-fine:scale-[1.04]" />
                   ) : (
                     // No cover yet: the title on a gridded tile, like the Home placeholders.
                     <div className="relative flex h-full w-full items-end p-2.5">
@@ -210,6 +232,8 @@ export default async function CaseStudyPage({ params, searchParams }: PageProps<
             </Link>
           </div>
         </nav>
+
+        <ContactStrip />
       </RevealScope>
       <ScrollButtons />
     </div>
@@ -232,7 +256,7 @@ function Hero({ project }: { project: PayloadProject }) {
             <video className="h-full w-full object-cover" src={video} poster={image} autoPlay muted loop playsInline aria-hidden />
           ) : image ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={image} alt={`${clean(project.title)}: cover`} className="h-full w-full object-cover" fetchPriority="high" />
+            <img {...responsive(image, "(max-width: 960px) 100vw, 60vw")} alt={`${clean(project.title)}: cover`} className="h-full w-full object-cover" fetchPriority="high" />
           ) : (
             <div className="flex h-full items-end p-6">
               <span className="text-[clamp(26px,5.5cqw,52px)] font-semibold leading-none tracking-[-0.03em] text-ink/80">{clean(project.title)}</span>
@@ -357,7 +381,7 @@ function StoryFigure({ url, title, caption }: { url: string; title?: string | nu
     <figure data-reveal="pop">
       <div className="overflow-hidden rounded-xl bg-surface p-[2.5%]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt={title || caption || ""} loading="lazy" className="w-full rounded-lg" />
+        <img {...responsive(url, "(max-width: 960px) 100vw, 60vw")} alt={title || caption || ""} loading="lazy" className="w-full rounded-lg" />
       </div>
       {title || caption ? (
         <figcaption className="mt-2.5 px-0.5">
