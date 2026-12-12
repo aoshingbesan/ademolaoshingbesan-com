@@ -10,6 +10,7 @@ import { MobileNav } from "@/components/site/mobile-nav";
 import { SideNav } from "@/components/site/side-nav";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { getProjectSummaries } from "@/lib/payload-queries";
+import { DESCRIPTIONS, SITE_URL } from "@/lib/seo";
 import { site } from "@/lib/site-data";
 import "./globals.css";
 
@@ -21,23 +22,25 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const description =
-  "Ademola Oshingbesan: Product Designer and Design Engineer. Designs it, then builds it.";
+const description = DESCRIPTIONS.home;
 
+// Each page sets its own canonical URL (alternates.canonical), so filtered
+// views like /?lane=design or ?view=show count as the main page.
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ademolaoshingbesan.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Ademola Oshingbesan",
     template: "%s · Ademola Oshingbesan",
   },
   description,
+  authors: [{ name: "Ademola Oshingbesan", url: SITE_URL }],
+  creator: "Ademola Oshingbesan",
   openGraph: {
-    title: "Ademola Oshingbesan",
-    description,
-    url: "https://ademolaoshingbesan.com",
     siteName: "Ademola Oshingbesan",
     type: "website",
+    locale: "en_GB",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 // The app shell (REFERENCE_ANALYSIS.md §3): a sticky identity column on the

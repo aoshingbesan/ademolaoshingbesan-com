@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { ArrowLeft, ArrowRight } from "@/components/site/icons";
 import type { ShowItem } from "@/lib/case-study";
+import { responsive } from "@/lib/image";
 
 // The Show view: designs as a gallery. Full-width items take a whole row;
 // the rest flow into the same two-column staggered gallery as Home. Each
@@ -71,7 +72,7 @@ function Design({ item, onOpen }: { item: ShowItem; onOpen: () => void }) {
         <span className="block overflow-hidden rounded-[10px] shadow-[0_10px_28px_-14px_rgb(0_0_0/0.45)]" style={{ aspectRatio: clampAspect(item.aspect) }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={item.url}
+            {...responsive(item.url, "(max-width: 960px) 100vw, 60vw")}
             alt={item.title || item.caption || ""}
             loading="lazy"
             decoding="async"
@@ -137,7 +138,7 @@ function Viewer({
       </div>
       <div className="relative flex min-h-0 flex-1 items-center justify-center px-16 pb-4" onClick={(e) => e.stopPropagation()}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={item.id} src={item.url} alt={item.title || item.caption || ""} className="anim-enter max-h-full max-w-full rounded-lg object-contain" />
+        <img key={item.id} {...responsive(item.url, "100vw", 85)} alt={item.title || item.caption || ""} className="anim-enter max-h-full max-w-full rounded-lg object-contain" />
         {n > 1 ? (
           <>
             <button type="button" onClick={() => go(-1)} aria-label="Previous design" className="absolute left-4 grid h-11 w-11 place-items-center rounded-full bg-white text-[#18181b] shadow-lg">

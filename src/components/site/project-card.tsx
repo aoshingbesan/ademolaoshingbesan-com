@@ -5,6 +5,7 @@ import { useEffect, useRef, ViewTransition } from "react";
 
 import { ArrowRight, ArrowUpRight, LockIcon, PenIcon, laneIcon } from "@/components/site/icons";
 import type { Lane } from "@/lib/lanes";
+import { responsive } from "@/lib/image";
 
 // A project on its brand-colour mat. At rest you see only the work and a
 // small lane chip. On hover (real mice only) the media's bottom edge lifts
@@ -141,7 +142,7 @@ export function ProjectCard({ project, index }: { project: ProjectCardData; inde
   ) : project.imageUrl ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={project.imageUrl}
+      {...responsive(project.imageUrl, "(max-width: 960px) 100vw, 60vw")}
       alt=""
       className="h-full w-full object-cover object-top"
       loading={index < 2 ? "eager" : "lazy"}

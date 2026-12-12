@@ -2,17 +2,13 @@ import { Suspense } from "react";
 
 import { Characters, HomeCharacters } from "@/components/site/characters";
 import { HomeName } from "@/components/site/home-name";
-import {
-  CornerArrow,
-  GitHubIcon,
-  LinkedInIcon,
-  MailIcon,
-} from "@/components/site/icons";
+import { CornerArrow } from "@/components/site/icons";
 import { NameBlock, SideBody, SideCard } from "@/components/site/identity";
 import { KeywordBio } from "@/components/site/keyword-bio";
 import { PillLink } from "@/components/site/pill-link";
 import { getAbout, getHome } from "@/lib/payload-queries";
 import { site } from "@/lib/site-data";
+import { ContactIcons } from "@/components/site/contact-icons";
 
 export const revalidate = 60;
 
@@ -72,37 +68,7 @@ export default async function HomeAside() {
             {/* Or say hi: small plain icons on the same line. */}
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span>Or say hi</span>
-              <ul className="flex items-center gap-0.5 text-muted" aria-label="Contact">
-                {[
-                  {
-                    label: "Email",
-                    href: `mailto:${site.email}`,
-                    icon: <MailIcon className="h-[18px] w-[18px]" />,
-                  },
-                  {
-                    label: "LinkedIn",
-                    href: site.links.linkedin,
-                    icon: <LinkedInIcon className="h-[17px] w-[17px]" />,
-                  },
-                  {
-                    label: "GitHub",
-                    href: `https://github.com/${site.githubUsername}`,
-                    icon: <GitHubIcon className="h-[17px] w-[17px]" />,
-                  },
-                ].map((c) => (
-                  <li key={c.label}>
-                    <a
-                      href={c.href}
-                      aria-label={c.label}
-                      target={c.href.startsWith("mailto:") ? undefined : "_blank"}
-                      rel={c.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                      className="grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-ground hover:text-ink"
-                    >
-                      {c.icon}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <ContactIcons />
             </div>
           </div>
         </div>

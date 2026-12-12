@@ -1,10 +1,9 @@
 import { Characters } from "@/components/site/characters";
-import { GitHubIcon, LinkedInIcon, MailIcon } from "@/components/site/icons";
+import { ContactIcons } from "@/components/site/contact-icons";
 import { NameBlock, SideBody, SideCard } from "@/components/site/identity";
 import { PrintButton } from "@/components/site/resume-view";
 import { getAbout, getProjects, getResume } from "@/lib/payload-queries";
 import { buildResume, resumeSections } from "@/lib/resume";
-import { site } from "@/lib/site-data";
 
 export const revalidate = 60;
 
@@ -43,25 +42,7 @@ export default async function ResumeAside() {
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6 max-[960px]:pt-0">
           <PrintButton />
-          <ul className="flex items-center gap-1 text-muted" aria-label="Contact">
-            {[
-              { label: "Email", href: `mailto:${site.email}`, icon: <MailIcon className="h-[18px] w-[18px]" /> },
-              { label: "LinkedIn", href: site.links.linkedin, icon: <LinkedInIcon className="h-[17px] w-[17px]" /> },
-              { label: "GitHub", href: `https://github.com/${site.githubUsername}`, icon: <GitHubIcon className="h-[17px] w-[17px]" /> },
-            ].map((c) => (
-              <li key={c.label}>
-                <a
-                  href={c.href}
-                  aria-label={c.label}
-                  target={c.href.startsWith("mailto:") ? undefined : "_blank"}
-                  rel={c.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                  className="grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-ground hover:text-ink"
-                >
-                  {c.icon}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <ContactIcons />
         </div>
       </SideCard>
     </SideBody>

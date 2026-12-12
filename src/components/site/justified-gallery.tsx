@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { responsive } from "@/lib/image";
 
 // Playground gallery: the same two-column staggered gallery as the Home work
 // grid. Visuals sit inset on a neutral mat at their natural shape (so artwork
@@ -93,7 +94,7 @@ function Tile({ item, index }: { item: GalleryItem; index: number }) {
         <div className="relative overflow-hidden rounded-[10px] shadow-[0_10px_28px_-14px_rgb(0_0_0/0.45)]" style={{ aspectRatio: ratio }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={item.imageUrl}
+            {...responsive(item.imageUrl, "(max-width: 960px) 100vw, 40vw")}
             alt={item.title}
             loading={index < 2 ? "eager" : "lazy"}
             decoding="async"
@@ -110,14 +111,33 @@ function Tile({ item, index }: { item: GalleryItem; index: number }) {
 
   return (
     <div
-      className="anim-pop relative flex flex-col justify-between overflow-hidden rounded-[14px] p-5 text-white"
-      style={{ ...style, aspectRatio: RHYTHM[index % RHYTHM.length], background: item.color || "var(--ink)" }}
+      className="anim-pop relative flex flex-col justify-between overflow-hidden rounded-[14px] p-5"
+      style={{
+        ...style,
+        aspectRatio: RHYTHM[index % RHYTHM.length],
+        background: item.color || "var(--ink)",
+        color: item.color ? textOn(item.color) : "var(--on-ink)",
+      }}
     >
-      <span className="label opacity-80">{item.kind === "experiment" ? "Experiment" : "Visual"}</span>
+      <span className="label">{item.kind === "experiment" ? "Experiment" : "Visual"}</span>
       <div>
         <p className="text-[19px] font-semibold leading-tight">{item.title}</p>
-        {item.description ? <p className="mt-1.5 line-clamp-3 text-[13px] leading-5 opacity-85">{item.description}</p> : null}
+        {item.description ? <p className="mt-1.5 line-clamp-3 text-[13px] leading-5">{item.description}</p> : null}
       </div>
     </div>
   );
+}
+
+/** White or near-black text, whichever reads better on a card colour (WCAG contrast). */
+function textOn(hex: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return "#fff";
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const v = parseInt(m[1].slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const onWhite = 1.05 / (L + 0.05);
+  const onInk = (L + 0.05) / (0.0093 + 0.05); // #18181b
+  return onWhite >= onInk ? "#fff" : "#18181b";
 }

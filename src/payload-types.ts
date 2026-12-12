@@ -72,6 +72,7 @@ export interface Config {
     projects: Project;
     experiments: Experiment;
     visuals: Visual;
+    'chat-questions': ChatQuestion;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -84,6 +85,7 @@ export interface Config {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     experiments: ExperimentsSelect<false> | ExperimentsSelect<true>;
     visuals: VisualsSelect<false> | VisualsSelect<true>;
+    'chat-questions': ChatQuestionsSelect<false> | ChatQuestionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -432,6 +434,19 @@ export interface Visual {
   createdAt: string;
 }
 /**
+ * What visitors ask the chat. Anonymous: no IP, name or email.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-questions".
+ */
+export interface ChatQuestion {
+  id: number;
+  question: string;
+  page?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -474,6 +489,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'visuals';
         value: number | Visual;
+      } | null)
+    | ({
+        relationTo: 'chat-questions';
+        value: number | ChatQuestion;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -692,6 +711,16 @@ export interface VisualsSelect<T extends boolean = true> {
   title?: T;
   image?: T;
   order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-questions_select".
+ */
+export interface ChatQuestionsSelect<T extends boolean = true> {
+  question?: T;
+  page?: T;
   updatedAt?: T;
   createdAt?: T;
 }
