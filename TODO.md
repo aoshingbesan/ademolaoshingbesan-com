@@ -2,7 +2,7 @@
 
 > What's left after the redesign, plus plans for SEO, analytics and a page-aware AI chat.
 > Companion to `REFERENCE_ANALYSIS.md` (design decisions). Tick items off as they're done.
-> Last updated: 12 Dec 2026 (chat backend live on the previews with Upstash rate limits and BotID; SEO, images, 404, accessibility and the Say hi card all merged into `development`).
+> Last updated: 12 Dec 2026 (chat backend live on the previews with Upstash rate limits and BotID; SEO, images, 404, accessibility and the Say hi card all merged into `development`; chat refresh button added).
 
 ---
 
@@ -168,12 +168,13 @@ Settings to use: low `effort` for chat (fast, concise), streaming, and the serve
 - [x] **Privacy + logging** (built 12 Dec 2026; `chat_questions` migration applied; questions confirmed showing in Payload): say in the widget that messages are processed by an AI provider. Log questions **anonymously** only (no IP, no name, no email; just the question, the page and a timestamp) to learn what visitors want to know. Answers that contain an email a visitor typed are not logged.
 - [ ] **Quality check** (on hold until the content is finished): run the 20 test questions below on the `development` preview and report any answer that invents facts, mentions placeholders, uses markdown or runs long.
 - [ ] **You:** set the $10/month spend limit in the Anthropic Console, if not done.
-- [ ] **You:** on the `development` preview, check the chat answers normally (BotID lets you through), starts fresh on each page, and `chat:` keys appear in Upstash → Browse data.
+- [ ] **You:** on the `development` preview, check the chat answers normally (BotID lets you through), starts fresh on each page, the refresh button clears the conversation, and `chat:` keys appear in Upstash → Browse data.
 
 ### Front end — done (10 Dec 2026, branch `ai-chat-preview`)
 - [x] Floating chat character, bottom-right on desktop; a page-tailored label slides out on hover ("Ask about my work" / "this case study" / "more about me" / "the playground"). Scroll ↑ / ↓ buttons stack above it; the theme switch moved top-right.
 - [x] Chat panel (desktop card; bottom sheet on phones) with page-aware suggested questions and mock streamed answers, marked "Preview". On phones the chat character also sits bottom-right, and its label shows briefly on each new page. On `/resume` the label reads "Ask about my experience".
 - [x] Each page starts a fresh conversation (12 Dec 2026).
+- [x] Refresh button in the chat header, beside close: starts a new conversation (12 Dec 2026).
 - [x] Wired to `/api/chat` (Sonnet 5.5, low effort, streaming, cached site bundle); mock answers and the Preview tag removed (12 Dec 2026).
 
 ### Decisions
