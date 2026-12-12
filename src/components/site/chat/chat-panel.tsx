@@ -67,7 +67,16 @@ export function ChatPanel() {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: reduce ? "auto" : "smooth" });
   }, [messages]);
 
-  useEffect(() => () => abort.current?.abort(), []);
+  // Each page starts a fresh conversation: when the visitor moves to another
+  // page, clear the messages (during render, React's "adjust state on prop
+  // change" pattern) and stop any answer still streaming.
+  const [chatPath, setChatPath] = useState(pathname);
+  if (chatPath !== pathname) {
+    setChatPath(pathname);
+    setMessages([]);
+    setInput("");
+  }
+  useEffect(() => () => abort.current?.abort(), [pathname]);
 
   async function ask(question: string) {
     const q = question.trim();
