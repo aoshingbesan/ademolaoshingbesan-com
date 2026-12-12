@@ -19,7 +19,7 @@
 
 ## Agreed order (9 Dec 2026)
 1. ~~Commit the redesign and open a PR (not merged / not live yet)~~ Done: PR #2
-2. PostHog analytics (cookieless)
+2. PostHog analytics (cookieless). Code done 12 Dec 2026; needs the key in Vercel
 3. SEO basics
 4. AI chat (Sonnet 5.5, pill entry, $10/month cap, Upstash rate limits, anonymous logs in Payload)
 
@@ -97,32 +97,34 @@ The good news: every page is already server-rendered, so search engines see the 
 
 ---
 
-## 6. Analytics plan — **decided: PostHog for everything**
+## 6. Analytics — **PostHog, built; waiting for your key**
 
 Decided 9 Dec 2026: PostHog only, kept simple. **No session replays** for now. **Cookieless mode, no cookie banner.**
 
 **Setup**
-- [ ] Create a PostHog project; add `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST` to Vercel env vars.
-- [ ] Install `posthog-js`; initialise once in a small client provider in the root layout (pageviews on every route change, since navigation is client-side).
-- [ ] Turn **off** session recording and autocapture of inputs; keep it light.
-- [ ] Optional: route PostHog through a Next.js rewrite (e.g. `/ingest`) so ad-blockers don't drop it.
-- [ ] Exclude yourself (PostHog "internal users" filter by your IP or a cookie) so your own visits don't skew numbers.
+- [x] Code is in (12 Dec 2026): `src/instrumentation-client.ts` starts PostHog (cookieless, no recordings, no autocapture, no surveys; pageviews on every route change; never on localhost or `/admin`). Traffic goes through `/ingest` on this domain (rewrites in `next.config.ts`). It does nothing until a key is set.
+- [ ] **You:** create a PostHog project and turn on **cookieless mode** in its settings (Project settings → Web analytics). PostHog ignores cookieless events until this is on.
+- [ ] **You:** in Vercel → Settings → Environment Variables, add `NEXT_PUBLIC_POSTHOG_KEY` (the project API key, starts `phc_`). Production only, unless you want to test on previews first. EU cloud only: also add `NEXT_PUBLIC_POSTHOG_HOST` = `https://eu.i.posthog.com`. Then redeploy.
+- [ ] Exclude yourself: PostHog → Settings → "Filter out internal and test users", by your IP.
 
 **What it answers (simple traffic)**
 - Visitors and pageviews per page (Home, About, Playground, each case study).
 - Where people come from (LinkedIn, X, Google, direct), and from which country/device.
 
-**Events to track**
+**Events tracked** (named in `src/lib/analytics.ts`, from the link or button clicked)
 | Event | When | Properties |
 |---|---|---|
-| `case_study_opened` | A project card on Home (or the menu / Up next) is clicked | `slug`, `lane`, `from` (home / menu / up_next) |
+| `case_study_opened` | A project card on Home, Up next, or another project link | `slug`, `from` (home / up_next / …) |
 | `lane_filter_changed` | All / Design / Engineering tab or a character is clicked | `lane`, `via` (tab / character / bio_link) |
 | `case_view_switched` | Tell or Show is clicked | `slug`, `view` (tell / show) |
 | `design_opened` | A design is opened in the full-screen viewer | `slug`, `design` |
 | `playground_filter_changed` | All / Experiments / Visuals | `filter` |
-| `live_site_clicked` | "View live site" | `slug` |
+| `live_site_clicked` | "View live site", or a card that links to a website | `slug`, `site`, `from` |
 | `contact_clicked` | Email / LinkedIn / GitHub / Say hi | `channel`, `page` |
-| `chat_opened` / `chat_message_sent` | AI chat (once built) | `page` (no message text) |
+| `chat_opened` / `chat_message_sent` | AI chat | `page` (never the message text) |
+| `resume_opened` | A link to `/resume` | `from` |
+| `resume_saved` / `resume_view_switched` | "Save as PDF" / Formatted–JSON on `/resume` | `view` |
+| `outbound_link_clicked` | Any other external link | `site`, `page` |
 
 - [ ] A simple PostHog dashboard: visitors this week, top pages, top referrers, most-opened case studies, Tell vs Show split.
 
