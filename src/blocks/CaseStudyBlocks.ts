@@ -108,4 +108,29 @@ export const ImageBlock: Block = {
   ],
 };
 
-export const caseStudyBlocks = [TextSectionBlock, StatRowBlock, ImageGridBlock, ImageBlock];
+// Options considered for a decision, shown as cards side by side, with the
+// one you picked marked "Chosen". Sits inside the Text Section above it.
+export const OptionsBlock: Block = {
+  slug: "options",
+  labels: { singular: "Options", plural: "Options" },
+  fields: [
+    {
+      name: "title",
+      type: "text",
+      admin: { description: 'Small label above the cards, e.g. "Options I considered". Optional.' },
+    },
+    {
+      name: "options",
+      type: "array",
+      minRows: 2,
+      maxRows: 4,
+      fields: [
+        { name: "name", type: "text", required: true, admin: { description: 'e.g. "Chat-first"' } },
+        { name: "description", type: "textarea" },
+        { name: "chosen", type: "checkbox", label: "This is the one I chose" },
+      ],
+    },
+  ],
+};
+
+export const caseStudyBlocks = [TextSectionBlock, StatRowBlock, ImageGridBlock, ImageBlock, OptionsBlock];

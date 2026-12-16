@@ -10,7 +10,7 @@ import { JsonLd } from "@/components/site/json-ld";
 import { RevealScope } from "@/components/site/reveal";
 import { ScrollButtons } from "@/components/site/scroll-buttons";
 import { ShowGallery } from "@/components/site/show-gallery";
-import { caseChapters, caseShow, splitHighlight, type Chapter } from "@/lib/case-study";
+import { caseChapters, caseShow, caseTldr, splitHighlight, type Chapter } from "@/lib/case-study";
 import { LANE_LABEL, laneHref, otherLane } from "@/lib/lanes";
 import {
   getProjectBySlug,
@@ -66,6 +66,8 @@ export default async function CaseStudyPage({ params, searchParams }: PageProps<
   const designs = caseShow(project);
   const stats = projectStats(project);
   const whatIDid = project.whatIDid ?? [];
+  // A "TL;DR" Text Section (rich text) wins over the plain TL;DR field.
+  const tldrSection = caseTldr(project);
   const tldr = project.tldr || project.description;
 
   // "Up next" stays in this lane; cross-link offers the other side.
@@ -82,10 +84,10 @@ export default async function CaseStudyPage({ params, searchParams }: PageProps<
 
   // ---- Tell: the story -------------------------------------------------
   const tell = (
-    <div className="space-y-6">
+    <div className="space-y-10 @min-[40rem]:space-y-12">
       {whatIDid.length ? <WhatIDid items={whatIDid.map((w) => w.line)} /> : null}
       {chapters.length ? (
-        chapters.map((chapter) => <ChapterCard key={chapter.id} chapter={chapter} />)
+        chapters.map((chapter, ci) => <ChapterCard key={chapter.id} chapter={chapter} number={ci + 1} />)
       ) : (
         <p data-reveal="soft" className="rounded-2xl bg-ground px-5 py-10 text-center text-muted">
           The full write-up is on its way.
@@ -135,7 +137,11 @@ export default async function CaseStudyPage({ params, searchParams }: PageProps<
             </a>
           ) : null}
 
-          {tldr ? (
+          {tldrSection ? (
+            <div className="mt-8">
+              <ChapterCard chapter={tldrSection} variant="summary" />
+            </div>
+          ) : tldr ? (
             <div className="mt-8">
               <p className="label mb-2 text-mode">TL;DR</p>
               <p className="max-w-[34ch] text-[22px] font-medium leading-[1.3] tracking-[-0.02em] text-balance @min-[34rem]:text-[26px] @min-[34rem]:leading-[1.25]">
@@ -323,24 +329,44 @@ function WhatIDid({ items }: { items: string[] }) {
   );
 }
 
-// One chapter card. On wide screens the title column sticks while the text
-// scrolls past, so long chapters don't leave an empty strip under the title.
-function ChapterCard({ chapter }: { chapter: Chapter }) {
+// One chapter, straight on the page (no box), stacked and left-aligned:
+// numbered label, heading, then the text, with the chapter's images after
+// it. A hairline above each chapter marks where a new section starts. The
+// TL;DR ("summary") sits plainly under the cover, without number or line,
+// with "TL;DR" as its heading.
+function ChapterCard({ chapter, number, variant = "chapter" }: { chapter: Chapter; number?: number; variant?: "chapter" | "summary" }) {
+  // The TL;DR shows "TL;DR" as its heading (or its own heading, if set), not as a small label.
+  if (variant === "summary") chapter = { ...chapter, kicker: null, title: chapter.title || "TL;DR" };
   const hasText = chapter.kicker || chapter.title || chapter.body;
+  // Larger opening paragraph, except when the section opens with a numbered
+  // point ("1. …"): then every point keeps the same size.
+  const lead = variant === "chapter" && !opensWithNumberedPoint(chapter.body);
+  const frame =
+    variant === "summary"
+      ? "px-1"
+      : "border-t border-line px-1 pt-10 @min-[40rem]:pt-12";
   return (
-    <section id={chapter.id} className="scroll-mt-8 rounded-2xl bg-ground p-5 @min-[40rem]:p-7" data-reveal="soft" aria-labelledby={chapter.title ? `${chapter.id}-title` : undefined}>
+    <section id={chapter.id} className={`scroll-mt-8 ${frame}`} data-reveal="soft" aria-labelledby={chapter.title ? `${chapter.id}-title` : undefined}>
       {hasText ? (
-        <div className="grid gap-4 @min-[44rem]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] @min-[44rem]:gap-8">
-          <div className="@min-[44rem]:sticky @min-[44rem]:top-12 @min-[44rem]:self-start">
-            {chapter.kicker ? <p className="label mb-2 text-mode">{chapter.kicker}</p> : null}
-            {chapter.title ? (
-              <h2 id={`${chapter.id}-title`} className="text-[26px] font-medium leading-tight tracking-[-0.02em] text-balance @max-[30rem]:text-[22px]">
-                {chapter.title}
-              </h2>
-            ) : null}
-          </div>
+        <div>
+          {chapter.kicker || number ? (
+            <p className="label mb-2.5 flex items-center text-mode">
+              {number ? (
+                <>
+                  <span className="tabular">{String(number).padStart(2, "0")}</span>
+                  {chapter.kicker ? <span className="mx-2.5 h-px w-5 bg-current opacity-40" aria-hidden /> : null}
+                </>
+              ) : null}
+              {chapter.kicker}
+            </p>
+          ) : null}
+          {chapter.title ? (
+            <h2 id={`${chapter.id}-title`} className="text-[clamp(22px,3.6cqw,30px)] font-medium leading-[1.15] tracking-[-0.02em] text-pretty">
+              {chapter.title}
+            </h2>
+          ) : null}
           {chapter.body ? (
-            <div className="prose max-w-none text-[15px] leading-[26px] text-ink/80 prose-headings:mt-7 prose-headings:mb-2 prose-headings:text-[17px] prose-headings:font-semibold prose-headings:text-ink prose-strong:text-ink prose-a:text-mode prose-li:marker:text-mode prose-p:my-3 first:prose-p:mt-0">
+            <div className={`case-prose ${lead ? "case-lead" : ""} prose max-w-none text-[15px] leading-[26px] text-ink/80 prose-headings:mt-7 prose-headings:mb-2 prose-headings:text-[17px] prose-headings:font-semibold prose-headings:text-ink prose-strong:text-ink prose-a:text-mode prose-li:marker:text-mode prose-p:my-3 first:prose-p:mt-0 prose-img:my-6 prose-img:block prose-img:h-auto prose-img:w-full prose-img:rounded-xl prose-img:ring-1 prose-img:ring-line ${chapter.kicker || chapter.title ? "mt-4" : ""}`}>
               <RichText data={chapter.body} />
             </div>
           ) : null}
@@ -356,11 +382,20 @@ function ChapterCard({ chapter }: { chapter: Chapter }) {
   );
 }
 
+// True when the first paragraph's text starts like "1." or "1)".
+function opensWithNumberedPoint(body: Chapter["body"]): boolean {
+  const first = (body?.root?.children ?? [])[0] as { type?: string; children?: { text?: string }[] } | undefined;
+  if (first?.type !== "paragraph") return false;
+  const text = (first.children ?? []).map((c) => c.text ?? "").join("");
+  return /^\s*\d+[.)]\s/.test(text);
+}
+
 type MediaBlock = Chapter["media"][number];
 
-// What can sit inside a chapter: stat rows, and images placed "In the story".
+// What can sit inside a chapter: stat rows, options, and images placed "In the story".
 function ChapterMedia({ block }: { block: MediaBlock }) {
   if (block.blockType === "statRow") return <StatRow block={block} />;
+  if (block.blockType === "options") return <Options block={block} />;
   if (block.blockType === "image") {
     const url = mediaImageUrl(block.image);
     if (!url) return null;
@@ -379,17 +414,54 @@ function ChapterMedia({ block }: { block: MediaBlock }) {
 function StoryFigure({ url, title, caption }: { url: string; title?: string | null; caption?: string | null }) {
   return (
     <figure data-reveal="pop">
-      <div className="overflow-hidden rounded-xl bg-surface p-[2.5%]">
+      {/* No mat: rounded corners and a hairline edge, so images with a white
+          background still read as a picture on the grey card. */}
+      <div className="overflow-hidden rounded-xl ring-1 ring-line">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img {...responsive(url, "(max-width: 960px) 100vw, 60vw")} alt={title || caption || ""} loading="lazy" className="w-full rounded-lg" />
+        <img {...responsive(url, "(max-width: 960px) 100vw, 60vw")} alt={title || caption || ""} loading="lazy" className="block w-full" />
       </div>
       {title || caption ? (
-        <figcaption className="mt-2.5 px-0.5">
-          {title ? <span className="block font-medium">{title}</span> : null}
-          {caption ? <span className="mt-0.5 block leading-5 text-muted">{caption}</span> : null}
+        <figcaption className="mt-3 flex gap-2.5 px-0.5 text-[13px] leading-5">
+          <span className="mt-[9px] h-px w-4 shrink-0 bg-mode" aria-hidden />
+          <span>
+            {title ? <span className="block font-medium text-ink">{title}</span> : null}
+            {caption ? <span className="block text-muted">{caption}</span> : null}
+          </span>
         </figcaption>
       ) : null}
     </figure>
+  );
+}
+
+// Options considered for a decision, side by side; the chosen one is
+// outlined in the lane colour with a "Chosen" tag.
+function Options({ block }: { block: Extract<MediaBlock, { blockType: "options" }> }) {
+  const options = block.options ?? [];
+  if (!options.length) return null;
+  return (
+    <div>
+      {block.title ? <p className="label mb-3 text-faint">{block.title}</p> : null}
+      <div className={`grid gap-3 @min-[34rem]:grid-cols-2 ${options.length > 2 ? "@min-[48rem]:grid-cols-3" : ""}`}>
+        {options.map((o, oi) => (
+          <div
+            key={oi}
+            data-reveal="pop"
+            className={`rounded-xl p-4 ${o.chosen ? "bg-[color-mix(in_srgb,var(--mode)_7%,var(--ground))] ring-[1.5px] ring-mode" : "bg-ground"}`}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <p className="font-medium leading-6">
+                <span className="tabular mr-1.5 text-faint">{String.fromCharCode(65 + oi)}.</span>
+                {o.name}
+              </p>
+              {o.chosen ? (
+                <span className="label shrink-0 rounded-full bg-mode px-2 py-0.5 text-[10px] text-on-mode">Chosen</span>
+              ) : null}
+            </div>
+            {o.description ? <p className="mt-1.5 text-[14px] leading-[22px] text-muted">{o.description}</p> : null}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -400,7 +472,7 @@ function StatRow({ block }: { block: Extract<MediaBlock, { blockType: "statRow" 
       {block.eyebrow ? <p className="label mb-3 text-faint">{block.eyebrow}</p> : null}
       <div className="grid gap-3 @min-[34rem]:grid-cols-2 @min-[48rem]:grid-cols-3">
         {stats.map((s, si) => (
-          <div key={si} data-reveal="pop" className="rounded-xl bg-surface p-4">
+          <div key={si} data-reveal="pop" className="rounded-xl bg-ground p-4">
             <p className="tabular text-[32px] font-medium leading-none tracking-[-0.02em]">{s.value}</p>
             <p className="mt-2 leading-5 text-muted">{s.label}</p>
           </div>

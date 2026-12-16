@@ -217,7 +217,7 @@ export interface Project {
    */
   wip?: boolean | null;
   /**
-   * One or two sentences at the top of the case study. Wrap the result in *asterisks* to colour it, e.g. “…which *cut onboarding time by 40%*.”
+   * One or two plain sentences, used for search results, link previews and the résumé. Also shown at the top of the case study, unless the content has a Text Section labelled “TL;DR”: that one shows instead, with bold, bullet points and links. Wrap the result in *asterisks* to colour it, e.g. “…which *cut onboarding time by 40%*.”
    */
   tldr?: string | null;
   /**
@@ -389,6 +389,26 @@ export interface Project {
             id?: string | null;
             blockName?: string | null;
             blockType: 'image';
+          }
+        | {
+            /**
+             * Small label above the cards, e.g. "Options I considered". Optional.
+             */
+            title?: string | null;
+            options?:
+              | {
+                  /**
+                   * e.g. "Chat-first"
+                   */
+                  name: string;
+                  description?: string | null;
+                  chosen?: boolean | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'options';
           }
       )[]
     | null;
@@ -683,6 +703,21 @@ export interface ProjectsSelect<T extends boolean = true> {
               placement?: T;
               image?: T;
               caption?: T;
+              id?: T;
+              blockName?: T;
+            };
+        options?:
+          | T
+          | {
+              title?: T;
+              options?:
+                | T
+                | {
+                    name?: T;
+                    description?: T;
+                    chosen?: T;
+                    id?: T;
+                  };
               id?: T;
               blockName?: T;
             };
