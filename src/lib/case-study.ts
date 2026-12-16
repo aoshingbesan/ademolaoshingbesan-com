@@ -39,30 +39,54 @@ function slugify(value: string) {
     .replace(/^-+|-+$/g, "");
 }
 
+// A Text Section labelled "TL;DR" (also "TLDR") isn't a chapter: it's the
+// case study's summary, shown at the top of the page with full formatting.
+const isTldr = (eyebrow?: string | null) => /^\s*tl;?\s*dr\s*$/i.test(eyebrow ?? "");
+
 // Group the flat Payload blocks into chapter cards: each Text Section opens a
 // new chapter. Shared by the case page and its side-card TOC, so the anchor
-// ids always match.
-export function caseChapters(project: PayloadProject): Chapter[] {
+// ids always match. The TL;DR section, and any stats or images right after
+// it, are returned separately.
+function parseChapters(project: PayloadProject): { chapters: Chapter[]; tldr: Chapter | null } {
   const chapters: Chapter[] = [];
+  let tldr: Chapter | null = null;
+  let current: Chapter | null = null;
   const seen = new Map<string, number>();
   for (const block of project.content ?? []) {
     if (block.blockType === "textSection") {
+      if (!tldr && isTldr(block.eyebrow)) {
+        tldr = { id: "tldr", kicker: "TL;DR", title: block.heading, body: block.body, media: [] };
+        current = tldr;
+        continue;
+      }
       const base = slugify(block.eyebrow || block.heading || "section") || "section";
       const n = seen.get(base) ?? 0;
       seen.set(base, n + 1);
-      chapters.push({
+      current = {
         id: n ? `${base}-${n}` : base,
         kicker: block.eyebrow,
         title: block.heading,
         body: block.body,
         media: [],
-      });
-    } else if (block.blockType === "statRow" || inStory(block)) {
-      if (!chapters.length) chapters.push({ id: "overview", media: [] });
-      chapters[chapters.length - 1].media.push(block);
+      };
+      chapters.push(current);
+    } else if (block.blockType === "statRow" || block.blockType === "options" || inStory(block)) {
+      if (!current) {
+        current = { id: "overview", media: [] };
+        chapters.push(current);
+      }
+      current.media.push(block);
     }
   }
-  return chapters;
+  return { chapters, tldr };
+}
+
+export function caseChapters(project: PayloadProject): Chapter[] {
+  return parseChapters(project).chapters;
+}
+
+export function caseTldr(project: PayloadProject): Chapter | null {
+  return parseChapters(project).tldr;
 }
 
 export function caseShow(project: PayloadProject): ShowItem[] {

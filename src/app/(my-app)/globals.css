@@ -1329,6 +1329,33 @@ body {
   filter: blur(8px);
 }
 
+/* Case study text (projects/[slug]): a larger opening paragraph per chapter (.case-lead),
+   quotes as pull quotes in the lane colour. */
+.case-lead .payload-richtext > p:first-child {
+  font-size: 17.5px;
+  line-height: 29px;
+  color: var(--ink);
+}
+.case-prose blockquote {
+  margin: 1.75rem 0;
+  padding: 0.15rem 0 0.15rem 1.25rem;
+  border-left: 3px solid var(--mode);
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(19px, 2.6cqw, 23px);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  quotes: none;
+}
+.case-prose blockquote p {
+  margin: 0;
+}
+.case-prose blockquote p::before,
+.case-prose blockquote p::after {
+  content: none;
+}
+
 /* Leadership / community roles: a dashed rule between entries. */
 .resume-list > .resume-entry + .resume-entry {
   border-top: 1px dashed var(--line);

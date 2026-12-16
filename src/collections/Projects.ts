@@ -118,7 +118,7 @@ export const Projects: CollectionConfig = {
       label: "TL;DR",
       admin: {
         description:
-          "One or two sentences at the top of the case study. Wrap the result in *asterisks* to colour it, e.g. “…which *cut onboarding time by 40%*.”",
+          "One or two plain sentences, used for search results, link previews and the résumé. Also shown at the top of the case study, unless the content has a Text Section labelled “TL;DR”: that one shows instead, with bold, bullet points and links. Wrap the result in *asterisks* to colour it, e.g. “…which *cut onboarding time by 40%*.”",
       },
     },
     {
