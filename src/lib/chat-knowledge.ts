@@ -1,8 +1,8 @@
+import { EXPERIMENTS } from "@/lib/experiments";
 import { site } from "@/lib/site-data";
 import { SITE_URL } from "@/lib/seo";
 import {
   getAbout,
-  getExperiments,
   getHome,
   getProjects,
   getResume,
@@ -103,13 +103,7 @@ function projectText(p: PayloadProject): string {
 }
 
 async function buildKnowledge(): Promise<string> {
-  const [home, about, resume, projects, experiments] = await Promise.all([
-    getHome(),
-    getAbout(),
-    getResume(),
-    getProjects(),
-    getExperiments(),
-  ]);
+  const [home, about, resume, projects] = await Promise.all([getHome(), getAbout(), getResume(), getProjects()]);
 
   // Selected works are full project docs; the projects section covers them.
   const { selectedWorks, testimonials, ...homeRest } = home;
@@ -132,9 +126,10 @@ async function buildKnowledge(): Promise<string> {
     testimonials?.length ? ["## What people say", ...toLines(testimonials)].join("\n") : "",
     resume ? ["## Résumé", ...toLines(resume)].join("\n") : "",
     ["## Projects (in site order)", ...projects.map(projectText)].join("\n\n"),
-    experiments.length
-      ? ["## Playground experiments", ...toLines(experiments)].join("\n")
-      : "",
+    [
+      "## Playground experiments (live interactive components visitors can play with)",
+      ...EXPERIMENTS.map((e) => `- ${e.title}: ${e.blurb}`),
+    ].join("\n"),
   ];
   return sections.filter(Boolean).join("\n\n");
 }
@@ -152,6 +147,6 @@ export async function pageNote(pathname: string): Promise<string> {
   }
   if (path.startsWith("/about")) return "The visitor is on the About page.";
   if (path.startsWith("/resume")) return "The visitor is on the Résumé page.";
-  if (path.startsWith("/playground")) return "The visitor is on the Playground page (side experiments and visuals).";
+  if (path.startsWith("/playground")) return "The visitor is on the Playground page (live interface experiments).";
   return "The visitor is on the Home page.";
 }
