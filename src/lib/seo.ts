@@ -8,7 +8,7 @@ export const DESCRIPTIONS = {
   home: "Ademola Oshingbesan is a Product Designer and Design Engineer. He designs the experience and builds the frontend himself, helping early-stage teams ship fast, reliable products.",
   about:
     "About Ademola Oshingbesan: from graphic design in Lagos to product design and a software engineering degree. Experience, skills, tools and what he's like to work with.",
-  playground: "Smaller builds, interface experiments, AI-workflow tinkering and visual work by Ademola Oshingbesan.",
+  playground: "Live interface experiments by Ademola Oshingbesan: small interactive components you can click, drag and type into.",
   resume:
     "Résumé of Ademola Oshingbesan, Product Designer & Design Engineer: education, experience, selected projects, leadership, awards and certifications.",
 };

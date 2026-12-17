@@ -17,7 +17,7 @@ import { site } from "@/lib/site-data";
 const PAGES = [
   { href: "/", label: "Work", sub: "Case studies & projects" },
   { href: "/about", label: "About me", sub: "Story & experience" },
-  { href: "/playground", label: "Playground", sub: "Experiments & visuals" },
+  { href: "/playground", label: "Playground", sub: "Interface experiments" },
 ];
 
 // `projects` is kept for call-site parity with the desktop nav.
