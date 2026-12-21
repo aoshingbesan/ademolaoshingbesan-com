@@ -854,7 +854,7 @@ export interface Home {
       }[]
     | null;
   /**
-   * Not currently shown anywhere on the site (the Testimonials section was removed from Home) — kept here so the quotes aren't lost if it comes back.
+   * Shown on the About page as a row of quote cards. Role reads best as "Title @ Company".
    */
   testimonials?:
     | {
