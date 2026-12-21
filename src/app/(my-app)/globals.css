@@ -1551,3 +1551,88 @@ body {
   --on-ink: #ffffff;
   color-scheme: light;
 }
+
+/* About, "Working with AI": each drawing's highlighted part moves on hover. */
+.ai-cell svg * {
+  transition: transform 0.6s var(--spring), stroke-dashoffset 0.7s var(--glide);
+}
+.ai-lens {
+  transform: translate(-4px, 2px);
+}
+.ai-cell:hover .ai-lens {
+  transform: translate(-22px, 6px);
+}
+.ai-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.ai-cell:hover .ai-path {
+  animation: ai-draw 0.8s var(--glide);
+}
+@keyframes ai-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.ai-cell:hover .ai-pick {
+  transform: scale(1.25);
+}
+.ai-drop {
+  transform: translateY(-7px);
+}
+.ai-cell:hover .ai-drop {
+  transform: translateY(0);
+}
+.ai-tick {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.ai-cell:hover .ai-tick {
+  animation: ai-draw 0.6s var(--glide) 0.1s backwards;
+}
+.ai-cell:hover .ai-badge {
+  transform: scale(1.12);
+}
+
+/* About, testimonials: the quote cards glide left in a loop (the track holds
+   the set twice, so -50% lands back at the start). Pauses on hover/focus. */
+.tm-track {
+  animation: tm-glide linear infinite;
+}
+.tm-strip:hover .tm-track,
+.tm-strip:focus-within .tm-track {
+  animation-play-state: paused;
+}
+@keyframes tm-glide {
+  to {
+    transform: translateX(calc(-50% + 6px));
+  }
+}
+.tm-strip::before,
+.tm-strip::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 28px;
+  z-index: 1;
+  pointer-events: none;
+}
+.tm-strip::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--ground), transparent);
+}
+.tm-strip::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--ground), transparent);
+}
+.tm-scroll {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-track {
+    animation: none !important;
+  }
+  .tm-scroll {
+    overflow-x: auto;
+  }
+}

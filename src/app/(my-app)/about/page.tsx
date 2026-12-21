@@ -15,6 +15,8 @@ import { aboutPhotoUrls, getAbout, getHome } from "@/lib/payload-queries";
 import { DESCRIPTIONS, personJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site-data";
 import { ContactStrip } from "@/components/site/contact-strip";
+import { WorkingWithAi } from "@/components/site/about-ai";
+import { ProcessTimeline } from "@/components/site/about-process";
 
 export const revalidate = 60;
 
@@ -190,24 +192,19 @@ export default async function AboutPage() {
         </section>
       ) : null}
 
-      {/* How I work */}
+      {/* How I work: statement + scroll-filled timeline of the Payload principles */}
       {howIWork.length ? (
         <section aria-labelledby="how-heading">
-          <Kicker>Principles</Kicker>
-          <SectionTitle id="how-heading">How I work</SectionTitle>
-          <div className="grid gap-3 sm:grid-cols-2 min-[1181px]:grid-cols-3">
-            {howIWork.map((item, i) => (
-              <div key={item.title} data-reveal="pop" className="rounded-2xl bg-ground p-5">
-                <span className="label tabular text-faint">{String(i + 1).padStart(2, "0")}</span>
-                <p className="mt-6 text-[17px] font-medium leading-snug">{item.title}</p>
-                {item.description ? <p className="mt-2 leading-5 text-muted">{item.description}</p> : null}
-              </div>
-            ))}
-          </div>
+          <ProcessTimeline steps={howIWork} />
         </section>
       ) : null}
 
-      {/* Testimonials: one featured quote at a time */}
+      {/* Working with AI */}
+      <section aria-labelledby="ai-heading">
+        <WorkingWithAi />
+      </section>
+
+      {/* Testimonials: a gliding row of quote cards */}
       {testimonials.length ? (
         <section data-reveal="soft" aria-labelledby="kind-heading">
           <Kicker>Kind words</Kicker>
