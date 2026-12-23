@@ -201,7 +201,7 @@ export const Projects: CollectionConfig = {
               label: "Case Study Content",
               admin: {
                 description:
-                  "The case study, in order. Each Text Section with a label is a numbered chapter. TELL (the story): Text Sections, Stat Rows and Options. SHOW (the designs): Full-width Images and Image Grids. A Tell | Show switch appears on the page once there is at least one image block.",
+                  "The case study, in order. Each Text Section with a label is a numbered chapter; one with no label continues the chapter above. Images, Stat Rows and Options appear inside the chapter they follow.",
               },
               blocks: caseStudyBlocks,
             },

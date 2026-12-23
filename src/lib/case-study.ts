@@ -1,4 +1,5 @@
 import { mediaAspect, mediaImageUrl, type PayloadProject } from "@/lib/payload-queries";
+import { SHOW_VIEW } from "@/lib/show-view";
 
 type Block = NonNullable<PayloadProject["content"]>[number];
 
@@ -22,7 +23,8 @@ export type Continuation = {
 };
 
 type ImageBlock = Extract<Block, { blockType: "image" | "imageGrid" }>;
-const inStory = (b: ImageBlock) => b.placement === "story" || b.placement === "both";
+// With the Show view off, every image sits in the story.
+const inStory = (b: ImageBlock) => !SHOW_VIEW || b.placement === "story" || b.placement === "both";
 // Unset counts as Show, so blocks saved before Placement existed stay in the gallery.
 const inShow = (b: ImageBlock) => !b.placement || b.placement === "show" || b.placement === "both";
 
@@ -103,6 +105,7 @@ export function caseTldr(project: PayloadProject): Chapter | null {
 }
 
 export function caseShow(project: PayloadProject): ShowItem[] {
+  if (!SHOW_VIEW) return [];
   const items: ShowItem[] = [];
   const push = (media: Parameters<typeof mediaImageUrl>[0], wide: boolean, title?: string | null, caption?: string | null) => {
     const url = mediaImageUrl(media);
