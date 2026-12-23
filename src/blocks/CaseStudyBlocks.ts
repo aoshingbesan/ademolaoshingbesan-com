@@ -1,6 +1,8 @@
 import type { Block } from "payload";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 
+import { SHOW_VIEW } from "../lib/show-view";
+
 // A narrative section — e.g. "PROBLEM / Hiring a contractor is a guessing
 // game" followed by body copy. The bulk of a case study is a sequence of
 // these.
@@ -69,6 +71,8 @@ const placementField = {
     { label: "Both", value: "both" },
   ],
   admin: {
+    // Nothing to choose while the Show view is off (src/lib/show-view.ts).
+    hidden: !SHOW_VIEW,
     description:
       "Show: only in the Show gallery. In the story: inside the Tell chapter this block follows. Both: in the chapter and the gallery.",
   },
