@@ -22,6 +22,7 @@ import * as migration_20261208_211639_add_image_placement from './20261208_21163
 import * as migration_20261211_224746_add_resume_global from './20261211_224746_add_resume_global';
 import * as migration_20261212_195611_add_chat_questions from './20261212_195611_add_chat_questions';
 import * as migration_20261213_232059_add_options_block from './20261213_232059_add_options_block';
+import * as migration_20261223_001325_remove_unused_project_fields from './20261223_001325_remove_unused_project_fields';
 
 export const migrations = [
   {
@@ -142,6 +143,11 @@ export const migrations = [
   {
     up: migration_20261213_232059_add_options_block.up,
     down: migration_20261213_232059_add_options_block.down,
-    name: '20261213_232059_add_options_block'
+    name: '20261213_232059_add_options_block',
+  },
+  {
+    up: migration_20261223_001325_remove_unused_project_fields.up,
+    down: migration_20261223_001325_remove_unused_project_fields.down,
+    name: '20261223_001325_remove_unused_project_fields'
   },
 ];

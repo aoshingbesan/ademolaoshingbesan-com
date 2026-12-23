@@ -7,9 +7,18 @@ export type Chapter = {
   kicker?: string | null;
   title?: string | null;
   body?: Extract<Block, { blockType: "textSection" }>["body"];
-  // Blocks that follow a text section and belong to its chapter card: stat
-  // rows, plus image blocks whose Placement is "In the story" or "Both".
-  media: Exclude<Block, { blockType: "textSection" }>[];
+  // What follows the opening text, in order: stat rows, options, image blocks
+  // whose Placement is "In the story" or "Both", and Text Sections with no
+  // label, which continue the chapter instead of starting a new one.
+  media: (Exclude<Block, { blockType: "textSection" }> | Continuation)[];
+};
+
+// A Text Section with no eyebrow label, shown inside the chapter before it,
+// so text can carry on after an image or an options block.
+export type Continuation = {
+  blockType: "continuation";
+  heading?: string | null;
+  body?: Chapter["body"];
 };
 
 type ImageBlock = Extract<Block, { blockType: "image" | "imageGrid" }>;
@@ -43,8 +52,8 @@ function slugify(value: string) {
 // case study's summary, shown at the top of the page with full formatting.
 const isTldr = (eyebrow?: string | null) => /^\s*tl;?\s*dr\s*$/i.test(eyebrow ?? "");
 
-// Group the flat Payload blocks into chapter cards: each Text Section opens a
-// new chapter. Shared by the case page and its side-card TOC, so the anchor
+// Group the flat Payload blocks into chapter cards: each labelled Text Section
+// opens a new chapter; an unlabelled one continues the chapter before it. Shared by the case page and its side-card TOC, so the anchor
 // ids always match. The TL;DR section, and any stats or images right after
 // it, are returned separately.
 function parseChapters(project: PayloadProject): { chapters: Chapter[]; tldr: Chapter | null } {
@@ -57,6 +66,10 @@ function parseChapters(project: PayloadProject): { chapters: Chapter[]; tldr: Ch
       if (!tldr && isTldr(block.eyebrow)) {
         tldr = { id: "tldr", kicker: "TL;DR", title: block.heading, body: block.body, media: [] };
         current = tldr;
+        continue;
+      }
+      if (current && !block.eyebrow?.trim()) {
+        current.media.push({ blockType: "continuation", heading: block.heading, body: block.body });
         continue;
       }
       const base = slugify(block.eyebrow || block.heading || "section") || "section";

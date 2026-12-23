@@ -10,8 +10,6 @@ import sharp from "sharp";
 import { Users } from "./collections/Users";
 import { Media } from "./collections/Media";
 import { Projects } from "./collections/Projects";
-import { Experiments } from "./collections/Experiments";
-import { Visuals } from "./collections/Visuals";
 import { ChatQuestions } from "./collections/ChatQuestions";
 import { Home } from "./globals/Home";
 import { About } from "./globals/About";
@@ -27,7 +25,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Projects, Experiments, Visuals, ChatQuestions],
+  collections: [Users, Media, Projects, ChatQuestions],
   globals: [Home, About, Resume],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",

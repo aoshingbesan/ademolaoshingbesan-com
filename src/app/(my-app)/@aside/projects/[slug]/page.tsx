@@ -24,10 +24,10 @@ export default async function CaseAside({
   if (!project) notFound();
 
   const lane = projectLane(project);
-  // Three facts only. Role falls back to the Team line when Role is empty.
+  // Three facts only.
   const facts = [
     { label: "Timeline", value: project.timeline },
-    { label: "Role", value: project.role || project.team?.map((t) => t.line).join(", ") },
+    { label: "Role", value: project.role },
     { label: "Tools", value: project.tools?.map((t) => t.line).join(", ") },
   ].filter((f): f is { label: string; value: string } => Boolean(f.value));
   const liveUrl = project.liveUrl
@@ -35,8 +35,8 @@ export default async function CaseAside({
       ? project.liveUrl
       : `https://${project.liveUrl}`
     : null;
-  // Up to 8 sections in "On this page".
-  const toc = tocItems(caseChapters(project)).slice(0, 8);
+  // Up to 12 sections in "On this page" (case studies have about 10).
+  const toc = tocItems(caseChapters(project)).slice(0, 12);
   const showToc = showTocItems(caseShow(project)).slice(0, 8);
 
   return (
@@ -90,12 +90,6 @@ export default async function CaseAside({
             <p className="text-[15px] leading-6">
               {project.description || `A ${LANE_LABEL[lane].toLowerCase()} project. The full write-up is on its way.`}
             </p>
-            {project.category ? (
-              <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-ground px-3 py-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-mode" aria-hidden />
-                {project.category}
-              </p>
-            ) : null}
           </div>
         ) : null}
         {toc.length || showToc.length ? (

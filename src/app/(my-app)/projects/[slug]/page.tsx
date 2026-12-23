@@ -19,7 +19,6 @@ import {
   projectCoverImageUrl,
   projectCoverVideoUrl,
   projectLane,
-  projectStats,
   type PayloadProject,
 } from "@/lib/payload-queries";
 import { caseStudyJsonLd } from "@/lib/seo";
@@ -53,7 +52,7 @@ function clean(title: string) {
   return title.replace(" — [TODO]", "");
 }
 
-// Page structure: hero → summary (TL;DR, stats, links) → Tell | Show → ending.
+// Page structure: hero → summary (TL;DR, links) → Tell | Show → ending.
 // The page title itself is the h1 in the left column (see @aside).
 export default async function CaseStudyPage({ params, searchParams }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
@@ -64,7 +63,6 @@ export default async function CaseStudyPage({ params, searchParams }: PageProps<
   const lane = projectLane(project);
   const chapters = caseChapters(project);
   const designs = caseShow(project);
-  const stats = projectStats(project);
   const whatIDid = project.whatIDid ?? [];
   // A "TL;DR" Text Section (rich text) wins over the plain TL;DR field.
   const tldrSection = caseTldr(project);
@@ -77,7 +75,7 @@ export default async function CaseStudyPage({ params, searchParams }: PageProps<
   const other = otherLane(lane);
 
   const facts = [
-    { label: "Role", value: project.role || project.team?.map((t) => t.line).join(", ") },
+    { label: "Role", value: project.role },
     { label: "Timeline", value: project.timeline },
     { label: "Tools", value: project.tools?.map((t) => t.line).join(", ") },
   ].filter((f): f is { label: string; value: string } => Boolean(f.value));
@@ -109,7 +107,7 @@ export default async function CaseStudyPage({ params, searchParams }: PageProps<
       />
       <RevealScope className="space-y-8">
         {/* ---------------------------------------------------------- */}
-        {/* Summary: hero, TL;DR, stats, links                           */}
+        {/* Summary: hero, TL;DR, links                                  */}
         {/* ---------------------------------------------------------- */}
         <section aria-label="Summary" className="anim-enter">
           <Hero project={project} />
@@ -158,7 +156,6 @@ export default async function CaseStudyPage({ params, searchParams }: PageProps<
             </div>
           ) : null}
 
-          {stats.length ? <Stats stats={stats} /> : null}
         </section>
 
         {/* ---------------------------------------------------------- */}
@@ -283,29 +280,6 @@ function Hero({ project }: { project: PayloadProject }) {
   );
 }
 
-// 1 stat: a wide highlight strip. 2 or 3: an even row that fills the width.
-function Stats({ stats }: { stats: { value: string; label: string }[] }) {
-  if (stats.length === 1) {
-    const s = stats[0];
-    return (
-      <div className="anim-pop mt-6 flex flex-col gap-1 rounded-2xl bg-ground p-5 @min-[34rem]:flex-row @min-[34rem]:items-center @min-[34rem]:gap-6 [--d:150ms]">
-        <p className="tabular shrink-0 text-[40px] font-medium leading-none tracking-[-0.02em] text-mode">{s.value}</p>
-        <p className="text-[15px] leading-6 text-muted">{s.label}</p>
-      </div>
-    );
-  }
-  return (
-    <div className={`mt-6 grid gap-3 ${stats.length === 2 ? "@min-[34rem]:grid-cols-2" : "@min-[34rem]:grid-cols-3"}`}>
-      {stats.map((s, si) => (
-        <div key={si} className="anim-pop rounded-2xl bg-ground p-4" style={{ "--d": `${150 + si * 90}ms` } as React.CSSProperties}>
-          <p className="tabular text-[32px] font-medium leading-none tracking-[-0.02em] text-mode">{s.value}</p>
-          <p className="mt-2 leading-5 text-muted">{s.label}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 // "My part": a compact checklist, not another chapter.
 function WhatIDid({ items }: { items: string[] }) {
   return (
@@ -366,7 +340,7 @@ function ChapterCard({ chapter, number, variant = "chapter" }: { chapter: Chapte
             </h2>
           ) : null}
           {chapter.body ? (
-            <div className={`case-prose ${lead ? "case-lead" : ""} prose max-w-none text-[15px] leading-[26px] text-ink/80 prose-headings:mt-7 prose-headings:mb-2 prose-headings:text-[17px] prose-headings:font-semibold prose-headings:text-ink prose-strong:text-ink prose-a:text-mode prose-li:marker:text-mode prose-p:my-3 first:prose-p:mt-0 prose-img:my-6 prose-img:block prose-img:h-auto prose-img:w-full prose-img:rounded-xl prose-img:ring-1 prose-img:ring-line ${chapter.kicker || chapter.title ? "mt-4" : ""}`}>
+            <div className={`case-prose ${lead ? "case-lead" : ""} ${PROSE} ${chapter.kicker || chapter.title ? "mt-4" : ""}`}>
               <RichText data={chapter.body} />
             </div>
           ) : null}
@@ -392,8 +366,28 @@ function opensWithNumberedPoint(body: Chapter["body"]): boolean {
 
 type MediaBlock = Chapter["media"][number];
 
-// What can sit inside a chapter: stat rows, options, and images placed "In the story".
+const PROSE =
+  "prose max-w-none text-[15px] leading-[26px] text-ink/80 prose-headings:mt-7 prose-headings:mb-2 prose-headings:text-[17px] prose-headings:font-semibold prose-headings:text-ink prose-strong:text-ink prose-a:text-mode prose-li:marker:text-mode prose-p:my-3 first:prose-p:mt-0 prose-img:my-6 prose-img:block prose-img:h-auto prose-img:w-full prose-img:rounded-xl prose-img:ring-1 prose-img:ring-line";
+
+// Text carrying a chapter on after an image or options block. Its heading
+// matches the subheadings inside the chapter's text.
+function Continued({ block }: { block: Extract<MediaBlock, { blockType: "continuation" }> }) {
+  return (
+    <div>
+      {block.heading ? <h3 className="mb-2 text-[17px] font-semibold text-ink">{block.heading}</h3> : null}
+      {block.body ? (
+        <div className={`case-prose ${PROSE}`}>
+          <RichText data={block.body} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+// What can sit inside a chapter: stat rows, options, images placed "In the
+// story", and unlabelled Text Sections that carry the chapter on.
 function ChapterMedia({ block }: { block: MediaBlock }) {
+  if (block.blockType === "continuation") return <Continued block={block} />;
   if (block.blockType === "statRow") return <StatRow block={block} />;
   if (block.blockType === "options") return <Options block={block} />;
   if (block.blockType === "image") {
