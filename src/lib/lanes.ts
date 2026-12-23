@@ -28,18 +28,12 @@ const ENGINEERING_HINT =
   /engineer|develop|frontend|front-end|\bbuil(d|t)|\bcode|software|\bweb\b|website|web app|automation|\bapi\b/i;
 
 // Projects without a Lane set in Payload still need a side. The Lane field
-// always wins; otherwise guess from the title and category ("Designing…" or
-// "Product Design" → Design; web, automation, frontend… → Engineering).
-// Set Lane in Payload for anything the guess gets wrong.
-export function resolveLane(
-  lane: string | null | undefined,
-  category?: string | null,
-  title?: string | null,
-): Lane {
+// always wins; otherwise guess from the title ("Designing…" → Design; web,
+// automation, frontend… → Engineering). Set Lane in Payload for anything the
+// guess gets wrong.
+export function resolveLane(lane: string | null | undefined, title?: string | null): Lane {
   if (lane === "design" || lane === "engineering") return lane;
-  if (category && DESIGN_HINT.test(category)) return "design";
   if (title && DESIGN_HINT.test(title)) return "design";
-  if (category && ENGINEERING_HINT.test(category)) return "engineering";
   if (title && ENGINEERING_HINT.test(title)) return "engineering";
   return "design";
 }

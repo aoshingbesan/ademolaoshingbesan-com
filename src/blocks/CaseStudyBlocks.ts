@@ -12,7 +12,10 @@ export const TextSectionBlock: Block = {
       name: "eyebrow",
       type: "text",
       label: "Eyebrow label",
-      admin: { description: 'Small uppercase label above the heading, e.g. "Problem"' },
+      admin: {
+        description:
+          'Small uppercase label above the heading, e.g. "Problem". Each labelled section is a numbered chapter. Leave it empty to continue the chapter above, e.g. more text after an image.',
+      },
     },
     {
       name: "heading",

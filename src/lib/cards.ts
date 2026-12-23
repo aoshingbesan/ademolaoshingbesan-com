@@ -26,10 +26,7 @@ function cursorFor(project: PayloadProject, href: string | null): CardCursor {
   if (href.startsWith("/")) {
     return { kind: "case", label: hasCaseStudy(project) ? "Read case study" : "View project" };
   }
-  // A custom card label (e.g. "View on Dribbble") wins, except the generic
-  // "View live site", which reads as "View website" here.
-  const custom = project.ctaLabel?.trim();
-  return { kind: "site", label: custom && !/live site|website/i.test(custom) ? custom : "View website" };
+  return { kind: "site", label: "View website" };
 }
 
 // Server-side: turn a Payload project into the plain, serialisable shape the
@@ -40,7 +37,7 @@ export function toCardData(project: PayloadProject, index = 0): ProjectCardData 
     key: String(project.id),
     slug: project.slug,
     title: project.title.replace(" — [TODO]", ""),
-    role: project.role ?? project.stage ?? null,
+    role: project.role ?? null,
     oneLiner: project.description,
     year: project.year,
     lane: projectLane(project),

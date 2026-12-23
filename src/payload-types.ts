@@ -70,8 +70,6 @@ export interface Config {
     users: User;
     media: Media;
     projects: Project;
-    experiments: Experiment;
-    visuals: Visual;
     'chat-questions': ChatQuestion;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -83,8 +81,6 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
-    experiments: ExperimentsSelect<false> | ExperimentsSelect<true>;
-    visuals: VisualsSelect<false> | VisualsSelect<true>;
     'chat-questions': ChatQuestionsSelect<false> | ChatQuestionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -189,21 +185,22 @@ export interface Project {
    */
   slug?: string | null;
   /**
-   * e.g. "2025"
-   */
-  year?: string | null;
-  /**
-   * Which side of the work this sits on. Drives the Design / Engineering filter, the lane colour, the card chip and which character appears on the case study. Left blank, it is guessed from Category.
+   * Which side of the work this sits on. Drives the Design / Engineering filter, the lane colour, the card chip and which character appears on the case study. Left blank, it is guessed from the title.
    */
   lane?: ('design' | 'engineering') | null;
   /**
-   * Your role, shown in the expanding chip on the project card and in the case study facts, e.g. "Founding Product Designer".
+   * Shows the card, but locked, with a “Work in progress” tag instead of a link.
    */
-  role?: string | null;
+  wip?: boolean | null;
   /**
-   * Hex colour of the mat the cover sits on (card, case study hero, Up next card), e.g. #F2C94C. Leave blank for a neutral mat.
+   * Lower numbers show first.
    */
-  brandColor?: string | null;
+  order?: number | null;
+  /**
+   * One line on the card and in the case study's side card. Also used for search results when the TL;DR text is empty.
+   */
+  description?: string | null;
+  coverImage?: (number | null) | Media;
   /**
    * Optional short muted clip (6–15 s, MP4 or WebM) that autoplays on the card. The cover image is used as its poster.
    */
@@ -213,83 +210,36 @@ export interface Project {
    */
   coverAspect?: ('3/2' | '4/3' | '5/4' | '1/1' | '4/5' | '16/10') | null;
   /**
-   * Shows the card, but locked, with a “Work in progress” tag instead of a link.
+   * Hex colour of the mat the cover sits on (card, case study hero, Up next card), e.g. #F2C94C. Leave blank for a neutral mat.
    */
-  wip?: boolean | null;
+  brandColor?: string | null;
   /**
-   * One or two plain sentences, used for search results, link previews and the résumé. Also shown at the top of the case study, unless the content has a Text Section labelled “TL;DR”: that one shows instead, with bold, bullet points and links. Wrap the result in *asterisks* to colour it, e.g. “…which *cut onboarding time by 40%*.”
+   * With a case study: a “View live site” button on the case study. Without one: the card links straight here.
    */
-  tldr?: string | null;
-  /**
-   * 2–3 numbers under the TL;DR. Falls back to the single highlight stat below.
-   */
-  stats?:
-    | {
-        /**
-         * e.g. "+40%"
-         */
-        value: string;
-        label: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Free label, e.g. "Product Design", "Frontend". Used to guess the lane when Lane is blank.
-   */
-  category?: string | null;
-  /**
-   * The company/product name shown first in the Selected Works meta line on Home, e.g. "Lindy", "UrbanQuest Inc."
-   */
-  client?: string | null;
-  /**
-   * Project stage/scope shown in the Selected Works meta line and tags on Home, e.g. "0 to 1", "Design and build".
-   */
-  stage?: string | null;
-  /**
-   * Bold callout number in the Selected Works card on Home, e.g. "4+", "+200%". Leave blank to hide the stat line.
-   */
-  statValue?: string | null;
-  /**
-   * The sentence next to the stat value, e.g. "surfaces for Lindy's AI, built to drive usage and retention".
-   */
-  statLabel?: string | null;
-  description?: string | null;
-  /**
-   * Up to 3 short tag pills shown on the Selected Works card on Home (separate from Tools, used on the case study page).
-   */
-  tags?:
-    | {
-        tag: string;
-        id?: string | null;
-      }[]
-    | null;
-  coverImage?: (number | null) | Media;
   liveUrl?: string | null;
   /**
-   * Button text on the project card (Home and Work archive), e.g. "Read case study", "View live site", "View on Dribbble". Leave blank to auto-pick: "Read case study" if this project has case study content, else "View live site" if it has a live URL.
+   * Chip on the case study cover and the card, e.g. "2025"
    */
-  ctaLabel?: string | null;
+  year?: string | null;
   /**
-   * Where the card's CTA goes. Leave blank to auto-pick the case study page or the live site URL. Only takes effect together with a CTA label above.
-   */
-  ctaUrl?: string | null;
-  /**
-   * e.g. "Professional", "Side project"
+   * Chip on the case study cover, e.g. "Capstone project", "Side project"
    */
   projectType?: string | null;
+  /**
+   * Your role, on the project card and in the case study facts, e.g. "Founding Product Designer".
+   */
+  role?: string | null;
   /**
    * e.g. "May – Jun 2026"
    */
   timeline?: string | null;
   /**
-   * One line per row, e.g. "Lead Product Designer (Me)"
+   * Company or product name, under the title in the side card and on the link preview image.
    */
-  team?:
-    | {
-        line: string;
-        id?: string | null;
-      }[]
-    | null;
+  client?: string | null;
+  /**
+   * One tool per row, shown in the case study facts.
+   */
   tools?:
     | {
         line: string;
@@ -306,13 +256,17 @@ export interface Project {
       }[]
     | null;
   /**
-   * The case study, in any order. TELL (the story): Text Sections and Stat Rows. SHOW (the designs): Full-width Images and Image Grids. A Tell | Show switch appears on the page only when at least one image block is added.
+   * One or two plain sentences, used for search results, link previews and the résumé. Also shown at the top of the case study, unless the content has a Text Section labelled “TL;DR”: that one shows instead, with bold, bullet points and links. Wrap the result in *asterisks* to colour it.
+   */
+  tldr?: string | null;
+  /**
+   * The case study, in order. Each Text Section with a label is a numbered chapter. TELL (the story): Text Sections, Stat Rows and Options. SHOW (the designs): Full-width Images and Image Grids. A Tell | Show switch appears on the page once there is at least one image block.
    */
   content?:
     | (
         | {
             /**
-             * Small uppercase label above the heading, e.g. "Problem"
+             * Small uppercase label above the heading, e.g. "Problem". Each labelled section is a numbered chapter. Leave it empty to continue the chapter above, e.g. more text after an image.
              */
             eyebrow?: string | null;
             heading?: string | null;
@@ -412,44 +366,6 @@ export interface Project {
           }
       )[]
     | null;
-  /**
-   * Lower numbers show first.
-   */
-  order?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "experiments".
- */
-export interface Experiment {
-  id: number;
-  title: string;
-  description?: string | null;
-  /**
-   * Hex color for the icon tile, e.g. #2f6fed
-   */
-  color?: string | null;
-  /**
-   * Lower numbers show first.
-   */
-  order?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "visuals".
- */
-export interface Visual {
-  id: number;
-  title: string;
-  image: number | Media;
-  /**
-   * Lower numbers show first.
-   */
-  order?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -501,14 +417,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'projects';
         value: number | Project;
-      } | null)
-    | ({
-        relationTo: 'experiments';
-        value: number | Experiment;
-      } | null)
-    | ({
-        relationTo: 'visuals';
-        value: number | Visual;
       } | null)
     | ({
         relationTo: 'chat-questions';
@@ -603,45 +511,20 @@ export interface MediaSelect<T extends boolean = true> {
 export interface ProjectsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
-  year?: T;
   lane?: T;
-  role?: T;
-  brandColor?: T;
+  wip?: T;
+  order?: T;
+  description?: T;
+  coverImage?: T;
   coverVideo?: T;
   coverAspect?: T;
-  wip?: T;
-  tldr?: T;
-  stats?:
-    | T
-    | {
-        value?: T;
-        label?: T;
-        id?: T;
-      };
-  category?: T;
-  client?: T;
-  stage?: T;
-  statValue?: T;
-  statLabel?: T;
-  description?: T;
-  tags?:
-    | T
-    | {
-        tag?: T;
-        id?: T;
-      };
-  coverImage?: T;
+  brandColor?: T;
   liveUrl?: T;
-  ctaLabel?: T;
-  ctaUrl?: T;
+  year?: T;
   projectType?: T;
+  role?: T;
   timeline?: T;
-  team?:
-    | T
-    | {
-        line?: T;
-        id?: T;
-      };
+  client?: T;
   tools?:
     | T
     | {
@@ -654,6 +537,7 @@ export interface ProjectsSelect<T extends boolean = true> {
         line?: T;
         id?: T;
       };
+  tldr?: T;
   content?:
     | T
     | {
@@ -722,30 +606,6 @@ export interface ProjectsSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
-  order?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "experiments_select".
- */
-export interface ExperimentsSelect<T extends boolean = true> {
-  title?: T;
-  description?: T;
-  color?: T;
-  order?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "visuals_select".
- */
-export interface VisualsSelect<T extends boolean = true> {
-  title?: T;
-  image?: T;
-  order?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -32,7 +32,6 @@ export type PayloadProject = {
   title: string;
   slug?: string | null;
   year?: string | null;
-  category?: string | null;
   // Redesign fields (Dec 2026) — see REFERENCE_ANALYSIS.md §10.
   lane?: Lane | null;
   role?: string | null;
@@ -41,25 +40,12 @@ export type PayloadProject = {
   coverAspect?: string | null;
   wip?: boolean | null;
   tldr?: string | null;
-  stats?: { value: string; label: string }[] | null;
-  // Selected Works card fields (Home page).
   client?: string | null;
-  stage?: string | null;
-  statValue?: string | null;
-  statLabel?: string | null;
-  // Up to 3 tag pills on the Selected Works card — separate from `tools`,
-  // which is used on the case study page's meta row instead.
-  tags?: { tag: string }[] | null;
   description?: string | null;
   coverImage?: MediaDoc;
   liveUrl?: string | null;
-  // Manual override for the project card's CTA (Home + Work archive) — both
-  // must be set together, or neither applies. See projectCardCta() below.
-  ctaLabel?: string | null;
-  ctaUrl?: string | null;
   projectType?: string | null;
   timeline?: string | null;
-  team?: { line: string }[] | null;
   tools?: { line: string }[] | null;
   whatIDid?: { line: string }[] | null;
   content?: Project["content"];
@@ -87,8 +73,8 @@ export async function getProjectBySlug(slug: string): Promise<PayloadProject | n
   return (docs[0] as PayloadProject) ?? null;
 }
 
-export function projectLane(project: Pick<PayloadProject, "lane" | "category" | "title">): Lane {
-  return resolveLane(project.lane, project.category, project.title);
+export function projectLane(project: Pick<PayloadProject, "lane" | "title">): Lane {
+  return resolveLane(project.lane, project.title);
 }
 
 export function projectCoverVideoUrl(project: PayloadProject): string | undefined {
@@ -97,14 +83,6 @@ export function projectCoverVideoUrl(project: PayloadProject): string | undefine
     return media.url;
   }
   return undefined;
-}
-
-export function projectStats(project: PayloadProject): { value: string; label: string }[] {
-  if (project.stats?.length) return project.stats.slice(0, 3);
-  if (project.statValue && project.statLabel) {
-    return [{ value: project.statValue, label: project.statLabel }];
-  }
-  return [];
 }
 
 export function projectHref(project: PayloadProject): string | null {
@@ -129,14 +107,14 @@ export async function getProjectSummaries(): Promise<ProjectSummary[]> {
     sort: "order",
     depth: 0,
     limit: 100,
-    select: { title: true, slug: true, lane: true, category: true, brandColor: true },
+    select: { title: true, slug: true, lane: true, brandColor: true },
   });
   return docs
     .filter((d) => d.slug)
     .map((d) => ({
       slug: d.slug as string,
       title: d.title,
-      lane: resolveLane(d.lane, d.category, d.title),
+      lane: resolveLane(d.lane, d.title),
       brandColor: d.brandColor,
     }));
 }
@@ -198,13 +176,6 @@ export type ProjectCardCta = { label: string; href: string; external: boolean };
 // both the label and the link directly in Studio when neither default fits
 // (e.g. "View on Dribbble", a client's own site, etc.).
 export function projectCardCta(project: PayloadProject): ProjectCardCta | null {
-  if (project.ctaLabel && project.ctaUrl) {
-    return {
-      label: project.ctaLabel,
-      href: normalizeUrl(project.ctaUrl),
-      external: !project.ctaUrl.startsWith("/"),
-    };
-  }
   if (hasCaseStudy(project) && project.slug) {
     return { label: "Read case study", href: `/projects/${project.slug}`, external: false };
   }
@@ -212,44 +183,6 @@ export function projectCardCta(project: PayloadProject): ProjectCardCta | null {
     return { label: "View live site", href: normalizeUrl(project.liveUrl), external: true };
   }
   return null;
-}
-
-export type PayloadExperiment = {
-  id: string | number;
-  title: string;
-  description?: string | null;
-  color?: string | null;
-};
-
-export async function getExperiments(): Promise<PayloadExperiment[]> {
-  const payload = await getClient();
-  const { docs } = await payload.find({
-    collection: "experiments",
-    sort: "order",
-    limit: 100,
-  });
-  return docs as PayloadExperiment[];
-}
-
-export type PayloadVisual = {
-  id: string | number;
-  title: string;
-  image?: MediaDoc;
-};
-
-export async function getVisuals(): Promise<PayloadVisual[]> {
-  const payload = await getClient();
-  const { docs } = await payload.find({
-    collection: "visuals",
-    sort: "order",
-    depth: 1,
-    limit: 100,
-  });
-  return docs as PayloadVisual[];
-}
-
-export function visualImageUrl(visual: PayloadVisual): string | undefined {
-  return mediaUrl(visual.image);
 }
 
 export function mediaAspect(media: MediaDoc, fallback = 4 / 3): number {
